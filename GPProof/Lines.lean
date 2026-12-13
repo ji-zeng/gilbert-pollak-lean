@@ -64,7 +64,7 @@ def Reaches (x : D) (t : ℝ) : Prop :=
   ∃ δ > 0, ∀ y, C.inside y → dist y x < δ →
     C.lo y < t ∧ t < C.hi y ∧ dist (C.move y t) (C.move x t) ≤ dist y x
 
-private theorem short_step {x o : D} {s t r : ℝ} (hx : C.inside x)
+theorem short_step {x o : D} {s t r : ℝ} (hx : C.inside x)
     (chart : FlatBall C.inside C.axis C.transverse o r)
     (hs : C.lo x < s ∧ s < C.hi x) (ht : C.lo x < t ∧ t < C.hi x)
     (hsx : dist (C.move x s) o < r/4) (htx : dist (C.move x t) o < r/4)
@@ -295,7 +295,7 @@ namespace ChordPartition
 
 variable {G : ℕ → ℝ → Prop} {a b : ℝ}
 
-private def empty (G : ℕ → ℝ → Prop) (a : ℝ) : ChordPartition G a a where
+def empty (G : ℕ → ℝ → Prop) (a : ℝ) : ChordPartition G a a where
   count := 0
   cut := fun _ => a
   cell := fun _ => 0
@@ -303,7 +303,7 @@ private def empty (G : ℕ → ℝ → Prop) (a : ℝ) : ChordPartition G a a wh
   final := rfl
   step := by intro i hi; omega
 
-private def append (L : ChordPartition G a b) {c : ℝ} (h : b < c)
+def append (L : ChordPartition G a b) {c : ℝ} (h : b < c)
     (j : ℕ) (hg : ∀ t, b ≤ t → t ≤ c → G j t) : ChordPartition G a c where
   count := L.count + 1
   cut := fun i => if i ≤ L.count then L.cut i else c
@@ -384,12 +384,12 @@ theorem convex_raised (x : D) (hx : F.inside x) :
     ChordConvex (F.raised ∘ F.move x) (F.lo x) (F.hi x) :=
   F.local_raised.restrict hx
 
-private def partition (x : D) (hx : F.inside x) :
+def partition (x : D) (hx : F.inside x) :
     ChordPartition (fun i t => F.gap i (F.move x t)) (F.lo x) (F.hi x) :=
   Classical.choice (ChordPartition.exists_of_local
     ((F.bounds x hx).1.trans (F.bounds x hx).2).le (F.sectors x hx))
 
-private theorem nonempty (x : D) (hx : F.inside x) : 1 ≤ (F.partition x hx).count := by
+theorem nonempty (x : D) (hx : F.inside x) : 1 ≤ (F.partition x hx).count := by
   by_contra! h
   have he : (F.partition x hx).count = 0 := by omega
   have hg := (F.partition x hx).final
@@ -408,15 +408,15 @@ def cell (x : D) : ℕ → ℕ := by
   classical
   exact if hx : F.inside x then (F.partition x hx).cell else fun _ => 0
 
-private theorem first_cut (x : D) (hx : F.inside x) : F.cut x 0 = F.lo x := by
+theorem first_cut (x : D) (hx : F.inside x) : F.cut x 0 = F.lo x := by
   simp only [cut, hx, ↓reduceDIte]
   exact (F.partition x hx).first
 
-private theorem last_cut (x : D) (hx : F.inside x) : F.cut x (F.last x+1) = F.hi x := by
+theorem last_cut (x : D) (hx : F.inside x) : F.cut x (F.last x+1) = F.hi x := by
   simp only [cut, last, hx, ↓reduceDIte, Nat.sub_add_cancel (F.nonempty x hx)]
   exact (F.partition x hx).final
 
-private theorem partition_step (x : D) (hx : F.inside x) (i : ℕ) (hi : i ≤ F.last x) :
+theorem partition_step (x : D) (hx : F.inside x) (i : ℕ) (hi : i ≤ F.last x) :
     F.cut x i < F.cut x (i+1) ∧ ∀ t, F.cut x i ≤ t → t ≤ F.cut x (i+1) →
       F.gap (F.cell x i) (F.move x t) := by
   simp only [last, hx, ↓reduceDIte] at hi
@@ -424,10 +424,10 @@ private theorem partition_step (x : D) (hx : F.inside x) (i : ℕ) (hi : i ≤ F
   have := F.nonempty _ hx
   exact (F.partition x hx).step i (by omega)
 
-private theorem strict (x : D) (hx : F.inside x) (i : ℕ) (hi : i ≤ F.last x) :
+theorem strict (x : D) (hx : F.inside x) (i : ℕ) (hi : i ≤ F.last x) :
     F.cut x i < F.cut x (i+1) := (F.partition_step x hx i hi).1
 
-private theorem covers (x : D) (hx : F.inside x) (i : ℕ) (hi : i ≤ F.last x) :
+theorem covers (x : D) (hx : F.inside x) (i : ℕ) (hi : i ≤ F.last x) :
     ∀ t, F.cut x i ≤ t → t ≤ F.cut x (i+1) → F.gap (F.cell x i) (F.move x t) :=
   (F.partition_step x hx i hi).2
 
@@ -436,7 +436,7 @@ raised chord height containing the base point, possibly at one end. -/
 def slope (x : D) (s : ℝ) : Prop :=
   SlopeAtZero (F.raised ∘ F.move x) (F.lo x) (F.hi x) s
 
-private theorem cut_bounds (hx : F.inside x) (i : ℕ) (hi : i ≤ F.last x) :
+theorem cut_bounds (hx : F.inside x) (i : ℕ) (hi : i ≤ F.last x) :
     F.lo x ≤ F.cut x i ∧ F.cut x (i+1) ≤ F.hi x := by
   have cmp (a b : ℕ) (hab : a ≤ b) (hb : b ≤ F.last x + 1) : F.cut x a ≤ F.cut x b := by
     induction b, hab using Nat.le_induction with
@@ -445,7 +445,7 @@ private theorem cut_bounds (hx : F.inside x) (i : ℕ) (hi : i ≤ F.last x) :
   rw [← F.first_cut x hx, ← F.last_cut x hx]
   exact ⟨cmp _ _ (by omega) (by omega), cmp _ _ (by omega) (by omega)⟩
 
-private theorem old_difference (hx : F.inside x) {i : ℕ} {u v : ℝ}
+theorem old_difference (hx : F.inside x) {i : ℕ} {u v : ℝ}
     (hu : F.lo x ≤ u) (hu' : u ≤ F.hi x) (hv : F.lo x ≤ v) (hv' : v ≤ F.hi x)
     (hu₀ : F.gap i (F.move x u)) (hv₀ : F.gap i (F.move x v)) :
     F.old (F.move x v) = F.old (F.move x u) + (X i : ℝ) * (v-u) := by
@@ -455,7 +455,7 @@ private theorem old_difference (hx : F.inside x) {i : ℕ} {u v : ℝ}
   rw [h _ hu₀, h _ hv₀, h₁, h₂, h₃, h₄]
   ring
 
-private theorem piece (hx : F.inside x) (i : ℕ) (hi : i ≤ F.last x) :
+theorem piece (hx : F.inside x) (i : ℕ) (hi : i ≤ F.last x) :
     AffinePiece (F.old ∘ F.move x) (X (F.cell x i) : ℝ) (F.cut x i) (F.cut x (i+1)) := by
   have hb := F.cut_bounds hx i hi
   refine ⟨F.strict _ hx i hi, ?_⟩
@@ -463,14 +463,14 @@ private theorem piece (hx : F.inside x) (i : ℕ) (hi : i ≤ F.last x) :
   exact F.old_difference hx hb.1 (hl.trans (hr.trans hb.2)) (hb.1.trans hl) (hr.trans hb.2)
     (F.covers _ hx i hi _ le_rfl (hl.trans hr)) (F.covers _ hx i hi _ hl hr)
 
-private theorem consecutive (hx : F.inside x) (i : ℕ) (hi : i < F.last x) :
+theorem consecutive (hx : F.inside x) (i : ℕ) (hi : i < F.last x) :
     F.cell x i = F.cell x (i+1) ∨ E (F.cell x i) (F.cell x (i+1)) ∨
     E (F.cell x (i+1)) (F.cell x i) := by
   exact F.meet _ _ (F.move x (F.cut x (i+1)))
     (F.covers _ hx i hi.le _ (F.strict _ hx i hi.le).le le_rfl)
     (F.covers _ hx (i+1) hi _ le_rfl (F.strict _ hx (i+1) hi).le)
 
-private theorem ordered_step (hx : F.inside x) (i : ℕ) (hi : i < F.last x) :
+theorem ordered_step (hx : F.inside x) (i : ℕ) (hi : i < F.last x) :
     X (F.cell x i) ≤ X (F.cell x (i+1)) := by
   obtain ⟨h, a⟩ := F.piece hx i hi.le
   obtain ⟨j, b⟩ := F.piece hx (i+1) hi
@@ -531,7 +531,7 @@ theorem supports (hx : F.inside x) {s : ℝ} (hs : F.slope x s) :
 
 /-- A finite family of predicates, each true at most once, can be
 avoided in any open interval of positive length. -/
-private theorem avoid_points (bad : ℕ → ℝ → Prop)
+theorem avoid_points (bad : ℕ → ℝ → Prop)
     (rare : ∀ i u v, bad i u → bad i v → u = v)
     (n : ℕ) (p q : ℝ) (hpq : p < q) :
     ∃ t, p < t ∧ t < q ∧ ∀ i < n, ¬ bad i t := by
@@ -586,7 +586,7 @@ theorem witness (hx : F.inside x) (v : ℕ) (hm : (F.trace hx).meets v) :
 
 /-- A finite collection of closed sets has no new incident labels
 sufficiently close to a given point. -/
-private theorem nearby (z : D) : ∃ ε > 0, ∀ y, dist y z < ε → ∀ w, F.gap w y → F.gap w z := by
+theorem nearby (z : D) : ∃ ε > 0, ∀ y, dist y z < ε → ∀ w, F.gap w y → F.gap w z := by
   have H (n : ℕ) : ∃ ε > 0, ∀ y, dist y z < ε → ∀ w < n, F.gap w y → F.gap w z := by
     induction n with
     | zero => exact ⟨1, zero_lt_one, fun _ _ _ h => by omega⟩
@@ -643,7 +643,7 @@ end PhysicalLines
 /-- Exterior nodes use a synthetic single gap. Changing a schedule at
 one instant to a subset of its labels preserves the one-sided notion
 of stability. No limiting assertion about unwanted labels is required. -/
-private theorem stable_replace {p : ℝ → Trace E X} (hp : Stable p) (a : ℝ)
+theorem stable_replace {p : ℝ → Trace E X} (hp : Stable p) (a : ℝ)
     (L : Trace E X) (hL : ∀ v, L.meets v → (p a).meets v) :
     Stable (fun t => if t = a then L else p t) := by
   intro t v hv
@@ -667,19 +667,19 @@ private theorem stable_replace {p : ℝ → Trace E X} (hp : Stable p) (a : ℝ)
     simp only [hsa, ↓reduceIte]
     exact H s h₁
 
-private def singletonTrace (E : Edges) (X : ℕ → ℤ) (i : ℕ) : Trace E X where
+def singletonTrace (E : Edges) (X : ℕ → ℤ) (i : ℕ) : Trace E X where
   n := 0
   cell := fun _ => i
   adjacent := fun _ _ => Or.inl rfl
   ordered := fun _ _ _ _ => le_rfl
   small := by intro _ _; omega
 
-private theorem singleton_supports (i : ℕ) :
+theorem singleton_supports (i : ℕ) :
     (singletonTrace E X i).supports (X i : ℝ) := by
   refine ⟨1, 1, -(X i : ℝ), (X i : ℝ), 0, 0, zero_lt_one, zero_lt_one, le_rfl, ?_, ?_, ?_, ?_⟩
   all_goals simp [singletonTrace]
 
-private theorem smaller_slope {f : ℝ → ℝ} {a b s t δ : ℝ}
+theorem smaller_slope {f : ℝ → ℝ} {a b s t δ : ℝ}
     (hc : ChordConvex f a b) (ha : a ≤ 0) (hd : 0 < δ) (hb : δ ≤ b)
     (hle : s ≤ t) (h : ∀ u, 0 < u → u ≤ δ →
       f u = f 0 + s*u ∨ f u = f 0 + t*u) :
@@ -745,14 +745,14 @@ namespace PhysicalPaths
 
 variable {F : PhysicalLines D E X} (P : PhysicalPaths F adj ext s)
 
-private theorem retain (f : V) (x : D) : ∃ ε > 0, ∀ y, dist y x < ε →
+theorem retain (f : V) (x : D) : ∃ ε > 0, ∀ y, dist y x < ε →
     y ∈ P.face f → x ∈ P.face f := by
   by_cases hx : x ∈ P.face f
   · exact ⟨1, zero_lt_one, fun _ _ _ => hx⟩
   obtain ⟨ε, hε, hb⟩ := Metric.isOpen_iff.mp (P.closed f).isOpen_compl x hx
   exact ⟨ε, hε, fun _ h h' => False.elim (hb h h')⟩
 
-private theorem difference {x : D} (hx : F.inside x) (f : V)
+theorem difference {x : D} (hx : F.inside x) (f : V)
     {t : ℝ} (hl : F.lo x ≤ t) (hr : t ≤ F.hi x)
     (ha : x ∈ P.face f) (hb : F.move x t ∈ P.face f) :
     (F.raised ∘ F.move x) t = (F.raised ∘ F.move x) 0 + s f * t := by
@@ -789,11 +789,11 @@ theorem one_slope {f g : V} {x : D} (hx : F.inside x)
   · exact Or.inl (P.difference hx f hul hur (hf _ hdb h) h)
   · exact Or.inr (P.difference hx g hul hur (hg _ hdc h) h)
 
-private def node (f : V) : Trace E X := by
+def node (f : V) : Trace E X := by
   classical
   exact if h : ∃ i, ext f i then singletonTrace E X h.choose else F.trace (P.inside f)
 
-private theorem anchor_meets (f : V) (i : ℕ) (h : ext f i) :
+theorem anchor_meets (f : V) (i : ℕ) (h : ext f i) :
     (F.trace (P.inside f)).meets i ∧ F.gap i (P.anchor f) := by
   obtain ⟨hl, hr⟩ := F.bounds _ (P.inside f)
   obtain ⟨w, hw, hgap⟩ := F.meets_at (P.inside f) hl.le hr.le
@@ -802,7 +802,7 @@ private theorem anchor_meets (f : V) (i : ℕ) (h : ext f i) :
   rw [← he]
   exact ⟨hw, hgap⟩
 
-private theorem outside_node (f : V) (i : ℕ) (h : ext f i) (v : ℕ)
+theorem outside_node (f : V) (i : ℕ) (h : ext f i) (v : ℕ)
     (hv : (P.node f).meets v) : v = i := by
   have he : ∃ j, ext f j := ⟨i, h⟩
   simp only [node, he, ↓reduceDIte] at hv
@@ -810,14 +810,14 @@ private theorem outside_node (f : V) (i : ℕ) (h : ext f i) (v : ℕ)
   change he.choose = v at hk
   exact hk.symm.trans ((P.outer f i h).2 _ (P.anchor_meets f _ he.choose_spec).2)
 
-private theorem node_subset (f : V) (v : ℕ) (hv : (P.node f).meets v) :
+theorem node_subset (f : V) (v : ℕ) (hv : (P.node f).meets v) :
     (F.trace (P.inside f)).meets v := by
   by_cases h : ∃ i, ext f i
   · rw [P.outside_node f h.choose h.choose_spec v hv]
     exact (P.anchor_meets f h.choose h.choose_spec).1
   · simpa only [node, h, ↓reduceDIte] using hv
 
-private theorem node_supports (f : V) : (P.node f).supports (s f) := by
+theorem node_supports (f : V) : (P.node f).supports (s f) := by
   by_cases h : ∃ i, ext f i
   · simp only [node, h, ↓reduceDIte, (P.outer f _ h.choose_spec).1]
     exact singleton_supports _
@@ -826,7 +826,7 @@ private theorem node_supports (f : V) : (P.node f).supports (s f) := by
     have H := P.one_slope (f := f) (g := f) (P.inside f) (by simpa using P.inner f h)
     exact H.elim id id
 
-private theorem trace_congr {x y : D} (he : x = y) (hx : F.inside x) (hy : F.inside y) :
+theorem trace_congr {x y : D} (he : x = y) (hx : F.inside x) (hy : F.inside y) :
     F.trace hx = F.trace hy := by
   subst y
   rfl
@@ -884,13 +884,13 @@ set_option autoImplicit false
 namespace GilbertPollak.Plane
 open scoped ComplexConjugate
 
-private theorem cosine (x y : ℂ) :
+theorem cosine (x y : ℂ) :
     ‖x - y‖^2 = ‖x‖^2 + ‖y‖^2 - 2 * (x * conj y).re := by
   simp only [Complex.sq_norm, Complex.normSq_sub]
 
 /-- The shorter sides have an included angle of at least sixty degrees,
 expressed using a dot product to avoid division by either length. -/
-private theorem shorter_sides (x y : ℂ) (hx : ‖x‖ ≤ ‖x - y‖) (hy : ‖y‖ ≤ ‖x - y‖) :
+theorem shorter_sides (x y : ℂ) (hx : ‖x‖ ≤ ‖x - y‖) (hy : ‖y‖ ≤ ‖x - y‖) :
     2 * (x * conj y).re ≤ ‖x * conj y‖ := by
   have hx2 := pow_le_pow_left₀ (norm_nonneg x) hx 2
   have hy2 := pow_le_pow_left₀ (norm_nonneg y) hy 2
@@ -900,7 +900,7 @@ private theorem shorter_sides (x y : ℂ) (hx : ‖x‖ ≤ ‖x - y‖) (hy : �
   · linarith only [hy2, mul_le_mul_of_nonneg_left h (norm_nonneg x)]
   · linarith only [hx2, mul_le_mul_of_nonneg_left h (norm_nonneg y)]
 
-private theorem cross_bound (w : ℂ) (h : 2 * w.re ≤ ‖w‖) :
+theorem cross_bound (w : ℂ) (h : 2 * w.re ≤ ‖w‖) :
     ‖w‖ + w.re ≤ Real.sqrt 3 * |w.im| := by
   have hnon : 0 ≤ ‖w‖ + w.re := by
     linarith only [(abs_le.mp (Complex.abs_re_le_norm w)).1]
@@ -910,7 +910,7 @@ private theorem cross_bound (w : ℂ) (h : 2 * w.re ≤ ‖w‖) :
   linarith only [mul_nonneg hnon (sub_nonneg.mpr h)]
 
 /-- Choose the sign of the sixty-degree rotation using the oriented area. -/
-private theorem choose_rotation (w : ℂ) (h : 2 * w.re ≤ ‖w‖) :
+theorem choose_rotation (w : ℂ) (h : 2 * w.re ≤ ‖w‖) :
     ∃ r : ℂ, ‖r‖ = 1 ∧ ‖1 - r‖ = 1 ∧ 2 * (w * conj r).re ≤ -‖w‖ := by
   let t := if w.im ≤ 0 then Real.sqrt 3 / 2 else -(Real.sqrt 3 / 2)
   have ht : t^2 = 3/4 := by
@@ -939,7 +939,7 @@ private theorem choose_rotation (w : ℂ) (h : 2 * w.re ≤ ‖w‖) :
   dsimp only [r]
   linarith only [hs, cross_bound w h]
 
-private theorem equilateral_bound (x y : ℂ) (hx : ‖x‖ ≤ ‖x - y‖)
+theorem equilateral_bound (x y : ℂ) (hx : ‖x‖ ≤ ‖x - y‖)
     (hy : ‖y‖ ≤ ‖x - y‖) :
     ∃ r : ℂ, ‖r‖ = 1 ∧ ‖1 - r‖ = 1 ∧
       (Real.sqrt 3 / 2) * (‖x‖ + ‖y‖) ≤ ‖x - r*y‖ := by
@@ -954,7 +954,7 @@ private theorem equilateral_bound (x y : ℂ) (hx : ‖x‖ ≤ ‖x - y‖)
   rw [cosine, he, hy', mul_pow, div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
   linarith only [hd, sq_nonneg (‖x‖ - ‖y‖)]
 
-private theorem rotation_triangle (a b c o r : ℂ) (hr : ‖r‖ = 1) (hr' : ‖1 - r‖ = 1) :
+theorem rotation_triangle (a b c o r : ℂ) (hr : ‖r‖ = 1) (hr' : ‖1 - r‖ = 1) :
     ‖(b-a) - r*(c-a)‖ ≤ dist o a + dist o b + dist o c := by
   have he : (b-a) - r*(c-a) = (1-r)*(o-a) + (b-o) + r*(o-c) := by ring
   rw [he]
@@ -1014,7 +1014,7 @@ theorem mst_triple_le (a b c : ℂ) : mst {a,b,c} ≤ dist a b + dist a c := by
   rw [he] at h
   exact h.trans (add_le_add (mst_pair_le _ _) (mst_pair_le _ _))
 
-private theorem longest_side_bound (a b c o : ℂ)
+theorem longest_side_bound (a b c o : ℂ)
     (hab : dist a b ≤ dist b c) (hac : dist a c ≤ dist b c) :
     rho * mst {a,b,c} ≤ dist o a + dist o b + dist o c :=
   (mul_le_mul_of_nonneg_left (mst_triple_le a b c) rho_pos.le).trans
@@ -1046,7 +1046,7 @@ theorem mst_tripod_bound (a b c o : ℂ) :
     · exact longest_side_bound _ _ _ _ k (h.trans k)
     · exact h₂ h k
 
-private theorem one_tip {a : ℂ} {P : Finset ℂ} {l : ℝ}
+theorem one_tip {a : ℂ} {P : Finset ℂ} {l : ℝ}
     (t : Branch a P l) (h : P.card ≤ 1) :
     ∃ b, P = {b} ∧ l = dist a b := by
   cases t with
@@ -1057,7 +1057,7 @@ private theorem one_tip {a : ℂ} {P : Finset ℂ} {l : ℝ}
     have hv := card_pos.mpr v.nonempty
     omega
 
-private theorem two_tips_bound {a : ℂ} {P : Finset ℂ} {l : ℝ}
+theorem two_tips_bound {a : ℂ} {P : Finset ℂ} {l : ℝ}
     (t : Branch a P l) (h : P.card ≤ 2) : rho * mst (insert a P) ≤ l := by
   cases t with
   | tip a b =>
@@ -1086,7 +1086,7 @@ theorem steiner_ratio_card_le_three (P : Finset ℂ) (h : P.card ≤ 3) :
 
 /-- Given any one edge, a terminal outside its endpoints must be reached by
 some other edge. Loops may be present but cannot cross the singleton cut. -/
-private theorem another_edge {P : Finset ℂ} {F : Graph}
+theorem another_edge {P : Finset ℂ} {F : Graph}
     (hp : P.card = 3) (hj : Joins P F) (e : ℂ × ℂ) :
     ∃ f ∈ F, f.1 ≠ f.2 ∧ f ≠ e := by
   have outside (Q : Finset ℂ) (hq : Q.card ≤ 2) : ∃ x ∈ P, x ∉ Q := by

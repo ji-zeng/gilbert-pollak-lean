@@ -27,7 +27,7 @@ variable {V A I : Type*} {n : ℕ}
 /-- Use all edge-constant integer colorings to specify a component.
 The only facts needed about the chosen representative are that it is
 shared across each edge and that it preserves every such coloring. -/
-private theorem component_roots (G : Network V A I n) :
+theorem component_roots (G : Network V A I n) :
     ∃ root : V → V, (∀ e ∈ G.edges, root (G.left e) = root (G.right e)) ∧
       ∀ x (f : V → ℤ), (∀ e ∈ G.edges, f (G.left e) = f (G.right e)) →
         f (root x) = f x := by
@@ -561,10 +561,10 @@ theorem Banks.local_gap (B : Banks R A) {x : D} {i : ℕ}
   obtain ⟨j, hj⟩ := B.cover z
   exact ⟨uniq j hj ▸ hj, uniq⟩
 
-private def sideForm (u : ℂ) (x y : ℝ) : ℂ →L[ℝ] ℝ :=
+def sideForm (u : ℂ) (x y : ℝ) : ℂ →L[ℝ] ℝ :=
   ((vec u x y).im / rho) • Complex.reCLM - ((vec u x y).re / rho) • Complex.imCLM
 
-private theorem sideForm_apply (u : ℂ) (x y : ℝ) (z : ℂ) :
+theorem sideForm_apply (u : ℂ) (x y : ℝ) (z : ℂ) :
     sideForm u x y z = form u x y z := by
   change ((vec u x y).im / rho) * z.re - ((vec u x y).re / rho) * z.im = _
   unfold form wedge
@@ -960,7 +960,7 @@ theorem finiteSectors (h : B.Tiled) (M : Finset D) : A.FiniteSectors M := by
 
 /-- On the developed image of a compact injective tile the preimage
 of a closed set under the inverse is the image of a compact subset. -/
-private theorem inverse_continuous [Nonempty D]
+theorem inverse_continuous [Nonempty D]
     (hc : IsCompact T) (hi : InjOn A.dev T) :
     ContinuousOn (Function.invFunOn A.dev T) (A.dev '' T) := by
   apply continuousOn_iff_isClosed.mpr
@@ -974,7 +974,7 @@ private theorem inverse_continuous [Nonempty D]
     refine ⟨?_, hz⟩
     rwa [mem_preimage, hi.leftInvOn_invFunOn hw]
 
-private theorem line_continuous (L : A.Line x v) :
+theorem line_continuous (L : A.Line x v) :
     ContinuousOn L.move (Icc L.lo L.hi) := by
   rw [Metric.continuousOn_iff]
   intro t ht ε hε
@@ -985,7 +985,7 @@ private theorem line_continuous (L : A.Line x v) :
 
 /-- The straightened segment between two visits lies in the developed
 tile by convexity. This step only concerns the image in the plane. -/
-private theorem image_segment (L : A.Line x v) (cv : Convex ℝ (A.dev '' T))
+theorem image_segment (L : A.Line x v) (cv : Convex ℝ (A.dev '' T))
     {s t : ℝ} (hs : s ∈ Icc L.lo L.hi) (ht : t ∈ Icc L.lo L.hi)
     (hsT : L.move s ∈ T) (htT : L.move t ∈ T) :
     MapsTo (A.dev ∘ L.move) (Icc s t) (A.dev '' T) := by
@@ -1002,7 +1002,7 @@ private theorem image_segment (L : A.Line x v) (cv : Convex ℝ (A.dev '' T))
 /-- Along an open straight trace, the parameters in one tile form an
 interval. The first lift stays inside the disk, so uniqueness applies
 even if the lift through the inverse tile could meet its boundary. -/
-private theorem tile_interval (L : A.Line x v) (hc : IsCompact T)
+theorem tile_interval (L : A.Line x v) (hc : IsCompact T)
     (hi : InjOn A.dev T) (cv : Convex ℝ (A.dev '' T))
     {m n : ℝ} (hm : L.lo ≤ m) (hn : n ≤ L.hi) :
     OrdConnected (Ioo m n ∩ L.move ⁻¹' T) := by
@@ -1037,7 +1037,7 @@ private theorem tile_interval (L : A.Line x v) (hc : IsCompact T)
 /-- On a nonempty open subinterval, every point of its closure is
 approached through a single tile. Its parameter interval is connected,
 as is the closure of that interval. Both ends are therefore included. -/
-private theorem interval_to (h : B.Tiled) (L : A.Line x v) {m n t : ℝ}
+theorem interval_to (h : B.Tiled) (L : A.Line x v) {m n t : ℝ}
     (hm : L.lo ≤ m) (hn : n ≤ L.hi) (hmn : m < n) (ht : t ∈ Icc m n) :
     ∃ s ∈ Ioo m n, ∃ i, ∀ u ∈ Icc s t ∪ Icc t s, B.gap i (L.move u) := by
   obtain ⟨F, hf, cover, tiles⟩ := h
@@ -1296,7 +1296,7 @@ open Metric Set
 
 variable {S : Set ℂ} {a b c d : ℂ}
 
-private theorem area_mix (a b c d : ℂ) (t : ℝ) :
+theorem area_mix (a b c d : ℂ) (t : ℝ) :
     area a b ((1-t) • c + t • d) = (1-t) * area a b c + t * area a b d := by
   simp only [area, wedge, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im,
     Complex.smul_re, Complex.smul_im, smul_eq_mul]
@@ -1304,7 +1304,7 @@ private theorem area_mix (a b c d : ℂ) (t : ℝ) :
 
 /-- If the outgoing edge crossed to the wrong side of ac, a small
 positive step from c would lie in the open triangle abc. -/
-private theorem nonnegative_turn (h : Corner S a b c) (k : Corner S b c d)
+theorem nonnegative_turn (h : Corner S a b c) (k : Corner S b c d)
     (edge : segment ℝ c d ⊆ S)
     (blank : ∀ x ∈ S, InAngle a b c x → area c a x ≤ 0) : 0 ≤ area a c d := by
   let y (t : ℝ) := (1-t) • c + t • d
@@ -1332,13 +1332,13 @@ private theorem nonnegative_turn (h : Corner S a b c) (k : Corner S b c d)
   exact nonneg_of_mul_nonneg_right hca ht
 
 /-- Both summands on the right are strictly positive in the new angle. -/
-private theorem area_product (a b c d x : ℂ) :
+theorem area_product (a b c d x : ℂ) :
     area a c d * area b c x =
       area a b c * area c d x + area a c x * area b c d := by
   simp only [area, wedge, Complex.sub_re, Complex.sub_im]
   ring
 
-private theorem angle_inclusion (h : Corner S a b c) (k : Corner S b c d)
+theorem angle_inclusion (h : Corner S a b c) (k : Corner S b c d)
     (ht : 0 < area a c d) {x : ℂ} (hx : InAngle a c d x) : InAngle b c d x := by
   have he := add_pos (mul_pos h.turn hx.2) (mul_pos hx.1 k.turn)
   rw [← area_product] at he
@@ -1379,14 +1379,14 @@ open scoped Topology
 
 variable {S : Set ℂ} {P : Finset ℂ} {a b c x : ℂ}
 
-private theorem area_coordinates (a b c x : ℂ) :
+theorem area_coordinates (a b c x : ℂ) :
     area b c x • a + area c a x • b + area a b x • c =
       (area b c x + area c a x + area a b x) • x := by
   apply Complex.ext <;>
     simp only [area, wedge, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im,
       Complex.smul_re, Complex.smul_im, smul_eq_mul] <;> ring
 
-private theorem on_open_side (hz : area a b x = 0)
+theorem on_open_side (hz : area a b x = 0)
     (hl : 0 < area b c x) (hr : 0 < area c a x) : x ∈ openSegment ℝ a b := by
   have he := area_coordinates a b c x
   rw [hz, zero_smul, add_zero, add_zero] at he
@@ -1397,7 +1397,7 @@ private theorem on_open_side (hz : area a b x = 0)
 
 /-- At positive height, passing to the closure of the part of S in
 the angle introduces no point on either side line. -/
-private theorem strict_angle (h : Corner S a b c)
+theorem strict_angle (h : Corner S a b c)
     (hx : x ∈ closure {z ∈ S | InAngle a b c z}) (hp : 0 < area c a x) :
     InAngle a b c x := by
   have ha : 0 ≤ area a b x := by
@@ -1425,7 +1425,7 @@ private theorem strict_angle (h : Corner S a b c)
 
 /-- A positive step parallel to the closing side preserves height and
 strictly increases the coordinate measured from the first side. -/
-private theorem level_step (hturn : 0 < area a b c)
+theorem level_step (hturn : 0 < area a b c)
     (hn : ∀ᶠ y in 𝓝 x, InAngle a b c y ∧ (area c a y = area c a x → y ∈ S)) :
     ∃ y ∈ S, InAngle a b c y ∧ area c a y = area c a x ∧ area a b x < area a b y := by
   let path (t : ℝ) := x + t • (c - a)
@@ -1503,7 +1503,7 @@ open scoped Topology
 
 variable {S : Set ℂ} {P : Finset ℂ} {a b c x : ℂ}
 
-private theorem base_values (ht : 0 < area a b c) (hx : x ∈ openSegment ℝ a c) :
+theorem base_values (ht : 0 < area a b c) (hx : x ∈ openSegment ℝ a c) :
     InAngle a b c x ∧ area c a x = 0 := by
   obtain ⟨s, t, hs, ht', hsum, rfl⟩ := hx
   have hab : area a b (s • a + t • c) = t * area a b c := by
@@ -1521,7 +1521,7 @@ private theorem base_values (ht : 0 < area a b c) (hx : x ∈ openSegment ℝ a 
 
 /-- In the absence of a terminal or a higher obstacle, every contact
 in the open closing segment is locally confined to its line. -/
-private theorem closing_clear (hs : IsClosed S) (line : MaxLaw S P) (ht : 0 < area a b c)
+theorem closing_clear (hs : IsClosed S) (line : MaxLaw S P) (ht : 0 < area a b c)
     (none : ∀ x ∈ openSegment ℝ a c, x ∉ P)
     (bound : ∀ x ∈ S, InAngle a b c x → area c a x ≤ 0) : Clear S a c := by
   intro x hx
@@ -1579,26 +1579,26 @@ open scoped Topology
 
 variable {S : Set ℂ} {a b c z : ℂ}
 
-private theorem step_area_product (a b c z x : ℂ) :
+theorem step_area_product (a b c z x : ℂ) :
     area a b x * area b c z =
       area a b z * area b c x + area a b c * area z b x := by
   simp only [area, wedge, Complex.sub_re, Complex.sub_im]
   ring
 
-private theorem step_area_mix (a b z w : ℂ) {t s : ℝ} (e : t + s = 1) :
+theorem step_area_mix (a b z w : ℂ) {t s : ℝ} (e : t + s = 1) :
     area a b (t • z + s • w) = t * area a b z + s * area a b w := by
   rw [show s = 1 - t by linarith]
   simp only [area, wedge, Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im,
     Complex.smul_re, Complex.smul_im, smul_eq_mul]
   ring
 
-private theorem area_above {p q x : ℂ} {r : ℝ} (h : r < area p q x) :
+theorem area_above {p q x : ℂ} {r : ℝ} (h : r < area p q x) :
     ∀ᶠ y in 𝓝 x, r < area p q y :=
   Tendsto.eventually_lt tendsto_const_nhds (area_continuous p q).continuousAt h
 
 /-- Every point of the open replacement bank is in the old angle
 and strictly higher than the obstacle, so it has a neighborhood free of S. -/
-private theorem pivot_clear (hz : InAngle a b c z)
+theorem pivot_clear (hz : InAngle a b c z)
     (high : ∀ x ∈ S, InAngle a b c x → area c a x ≤ area c a z) : Clear S z b := by
   intro x hx
   obtain ⟨t, s, ht, hs, e, rfl⟩ := hx
@@ -1649,14 +1649,14 @@ open scoped Topology
 
 variable {a b c d e x : ℂ} {S : Set ℂ}
 
-private theorem flat_coordinates (a b c x : ℂ) :
+theorem flat_coordinates (a b c x : ℂ) :
     area b c x • a + area c a x • b + area a b x • c =
       (area b c x + area c a x + area a b x) • x := by
   apply Complex.ext <;>
     simp only [area, wedge, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im,
       Complex.smul_re, Complex.smul_im, smul_eq_mul] <;> ring
 
-private theorem between_of_areas (zero : area a b x = 0)
+theorem between_of_areas (zero : area a b x = 0)
     (left : 0 < area b c x) (right : 0 < area c a x) : x ∈ openSegment ℝ a b := by
   have he := flat_coordinates a b c x
   rw [zero, zero_smul, add_zero, add_zero] at he
@@ -1667,7 +1667,7 @@ private theorem between_of_areas (zero : area a b x = 0)
 
 /-- If d is strictly inside the clear side ac, a short step from d along
 any outgoing bank stays on the line ac. A strict turn there is impossible. -/
-private theorem no_turn_inside (h : Corner S a b c) (clean : Clear S a c)
+theorem no_turn_inside (h : Corner S a b c) (clean : Clear S a c)
     (flat : area a c d = 0) (hd : d ∈ openSegment ℝ a c)
     (turn : Corner S c d e) (out : segment ℝ d e ⊆ S) : False := by
   let f (s : ℝ) := d + s • (e-d)
@@ -1827,22 +1827,22 @@ open scoped Classical Topology
 
 variable {a b c d x y u v : ℂ} {P Q : Finset ℂ} {S U : Set ℂ}
 
-private def Maximum (S : Set ℂ) (u v x : ℂ) : Prop :=
+def Maximum (S : Set ℂ) (u v x : ℂ) : Prop :=
   ∀ᶠ y in 𝓝 x, y ∈ S → area u v y ≤ area u v x
 
-private theorem area_diff (u v x y : ℂ) :
+theorem area_diff (u v x y : ℂ) :
     area u v y - area u v x = wedge (v-u) (y-x) := by
   simp only [area, wedge, Complex.sub_re, Complex.sub_im]
   ring
 
-private theorem wedge_scale (z w : ℂ) (s : ℝ) :
+theorem wedge_scale (z w : ℂ) (s : ℝ) :
     wedge z (s • w) = s * wedge z w := by
   simp only [wedge, Complex.smul_re, Complex.smul_im, smul_eq_mul]
   ring
 
 /-- Local maximality bounds each outward derivative, however short the
 neighborhood on which the inequality holds. -/
-private theorem direction_le (h : Maximum S u v x) (hs : segment ℝ x y ⊆ S) :
+theorem direction_le (h : Maximum S u v x) (hs : segment ℝ x y ⊆ S) :
     wedge (v-u) (y-x) ≤ 0 := by
   let f (t : ℝ) := x + t • (y-x)
   have cont : Continuous f := continuous_const.add (continuous_id.smul continuous_const)
@@ -1865,7 +1865,7 @@ private theorem direction_le (h : Maximum S u v x) (hs : segment ℝ x y ⊆ S) 
   rw [area_diff, add_sub_cancel_left, wedge_scale] at he
   exact nonpos_of_mul_nonpos_right he ht
 
-private theorem ray_le (h : Maximum S u v x) (hne : x ≠ y) (hs : segment ℝ x y ⊆ S) :
+theorem ray_le (h : Maximum S u v x) (hne : x ≠ y) (hs : segment ℝ x y ⊆ S) :
     wedge (v-u) (ray x y) ≤ 0 := by
   have hd := dist_pos.mpr hne
   have hn : (↑(dist x y) : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
@@ -1876,7 +1876,7 @@ private theorem ray_le (h : Maximum S u v x) (hne : x ≠ y) (hs : segment ℝ x
   rw [← he, wedge_scale] at hh
   exact nonpos_of_mul_nonpos_right hh hd
 
-private theorem projection_sign {z w : ℂ} (hw : ‖w‖ = 1) (hz : wedge z w = 0) :
+theorem projection_sign {z w : ℂ} (hw : ‖w‖ = 1) (hz : wedge z w = 0) :
     dot z w = ‖z‖ ∨ dot z w = -‖z‖ := by
   have he : (dot z w)^2 + (wedge z w)^2 = ‖z‖^2 := by
     rw [Complex.sq_norm, Complex.normSq_apply]
@@ -1885,7 +1885,7 @@ private theorem projection_sign {z w : ℂ} (hw : ‖w‖ = 1) (hz : wedge z w =
   rw [hz, zero_pow (by decide : 2 ≠ 0), add_zero] at he
   exact sq_eq_sq_iff_eq_or_eq_neg.mp he
 
-private theorem junction (hab : b ≠ a) (hbc : b ≠ c) (hbd : b ≠ d)
+theorem junction (hab : b ≠ a) (hbc : b ≠ c) (hbd : b ≠ d)
     (bal : ray b a + ray b c + ray b d = 0)
     (ha : segment ℝ b a ⊆ S) (hc : segment ℝ b c ⊆ S) (hd : segment ℝ b d ⊆ S)
     (hne : u ≠ v) (h : Maximum S u v b) : False := by
@@ -1911,10 +1911,10 @@ private theorem junction (hab : b ≠ a) (hbc : b ≠ c) (hbd : b ≠ d)
   rcases pa with pa | pa <;> rcases pc with pc | pc <;> rcases pd with pd | pd <;>
     linarith only [pa, pc, pd, hdot, hp]
 
-private def coord (d z : ℂ) := dot d z / ‖d‖^2
+def coord (d z : ℂ) := dot d z / ‖d‖^2
 
 /-- On a line the orthogonal projection reconstructs the point. -/
-private theorem reconstruct {d z : ℂ} (hd : d ≠ 0) (hz : wedge d z = 0) :
+theorem reconstruct {d z : ℂ} (hd : d ≠ 0) (hz : wedge d z = 0) :
     coord d z • d = z := by
   have hp : ‖d‖^2 ≠ 0 := pow_ne_zero _ (norm_ne_zero_iff.mpr hd)
   unfold coord
@@ -1929,13 +1929,13 @@ private theorem reconstruct {d z : ℂ} (hd : d ≠ 0) (hz : wedge d z = 0) :
     unfold dot
     linear_combination -d.re * hz
 
-private theorem parallel {d z w : ℂ} (hd : d ≠ 0)
+theorem parallel {d z w : ℂ} (hd : d ≠ 0)
     (hz : wedge d z = 0) (hw : wedge d w = 0) : wedge z w = 0 := by
   rw [← reconstruct hd hz, ← reconstruct hd hw]
   simp only [wedge, Complex.smul_re, Complex.smul_im, smul_eq_mul]
   ring
 
-private theorem on_segment (hab : a ≠ b) (hx : x ∈ openSegment ℝ a b)
+theorem on_segment (hab : a ≠ b) (hx : x ∈ openSegment ℝ a b)
     (hne : u ≠ v) (h : Maximum (segment ℝ a b) u v x) :
     ∀ᶠ y in 𝓝 x, y ∈ segment ℝ a b ↔ area u v y = area u v x := by
   have hseg := openSegment_subset_segment ℝ a b hx
@@ -1991,11 +1991,11 @@ private theorem on_segment (hab : a ≠ b) (hx : x ∈ openSegment ℝ a b)
 
 /-- Include points outside the piece in the local assertion. This lets
 us combine pieces at a fork while retaining the same test point. -/
-private def Regular (S : Set ℂ) (P : Finset ℂ) : Prop :=
+def Regular (S : Set ℂ) (P : Finset ℂ) : Prop :=
   IsCompact S ∧ ∀ u v : ℂ, u ≠ v → ∀ x, x ∉ P → Maximum S u v x →
     ∀ᶠ y in 𝓝 x, y ∈ S ↔ x ∈ S ∧ area u v y = area u v x
 
-private theorem regular_segment (hab : a ≠ b) : Regular (segment ℝ a b) {a, b} := by
+theorem regular_segment (hab : a ≠ b) : Regular (segment ℝ a b) {a, b} := by
   have hc : IsCompact (segment ℝ a b) := by
     rw [segment_eq_image']
     exact isCompact_Icc.image (continuous_const.add (continuous_id.smul continuous_const))
@@ -2011,7 +2011,7 @@ private theorem regular_segment (hab : a ≠ b) : Regular (segment ℝ a b) {a, 
   · have he : ∀ᶠ y in 𝓝 x, y ∉ segment ℝ a b := hc.isClosed.isOpen_compl.mem_nhds hs
     exact he.mono fun y hy => by simp [hy, hs]
 
-private theorem unite (hs : Regular S P) (hu : Regular U Q) :
+theorem unite (hs : Regular S P) (hu : Regular U Q) :
     Regular (S ∪ U) (P ∪ Q) := by
   refine ⟨hs.1.union hu.1, ?_⟩
   intro u v hne x hx hm
@@ -2025,13 +2025,13 @@ private theorem unite (hs : Regular S P) (hu : Regular U Q) :
 
 variable {p : ℕ → ℂ} {X Y : ℕ → ℤ} {i j : ℕ} {E : Edges} {l : ℝ}
 
-private theorem initial_segment (T : Embedded u p X Y i j E a b P l S) :
+theorem initial_segment (T : Embedded u p X Y i j E a b P l S) :
     segment ℝ a b ⊆ S := by
   cases T with
   | tip => exact Subset.rfl
   | fork => exact subset_union_left
 
-private theorem regular (T : Embedded u p X Y i j E a b P l S) :
+theorem regular (T : Embedded u p X Y i j E a b P l S) :
     Regular S (insert a P) := by
   induction T with
   | tip h => exact regular_segment h
@@ -2084,7 +2084,7 @@ open scoped Classical Topology
 
 variable {a b u : ℂ} {P : Finset ℂ} {S : Set ℂ}
 
-private theorem reverse_frame_step (h : Gap.Step S P a b) : Gap.Step S P b a := by
+theorem reverse_frame_step (h : Gap.Step S P a b) : Gap.Step S P b a := by
   refine ⟨h.ne.symm, ?_, ?_, ?_⟩
   · rw [segment_symm]
     exact h.sub
@@ -2097,7 +2097,7 @@ private theorem reverse_frame_step (h : Gap.Step S P a b) : Gap.Step S P b a := 
     rw [openSegment_symm] at hx
     exact h.free _ hx
 
-private theorem area_zero_of_segment {y : ℂ} (hy : y ∈ segment ℝ a b) :
+theorem area_zero_of_segment {y : ℂ} (hy : y ∈ segment ℝ a b) :
     Gap.area a b y = 0 := by
   rw [segment_eq_image'] at hy
   obtain ⟨t, _, rfl⟩ := hy
@@ -2107,7 +2107,7 @@ private theorem area_zero_of_segment {y : ℂ} (hy : y ∈ segment ℝ a b) :
 
 /-- R is the remainder of the branch. For a single edge it is empty.
 At a fork it is the union of the two child obstacles. -/
-private theorem frame_with_remainder {R : Set ℂ}
+theorem frame_with_remainder {R : Set ℂ}
     (hne : a ≠ b) (hc : IsCompact R)
     (apart : ∀ x ∈ segment ℝ a b, x ∈ R → x = b)
     (ends : ∀ x ∈ P, x = b ∨ x ∈ R) :
@@ -2281,7 +2281,7 @@ open scoped Topology
 
 variable {S U : Set ℂ} {P Q : Finset ℂ} {a b t o : ℂ} {L : List ℂ}
 
-private theorem away {x : ℂ} (hu : IsClosed U) (out : x ∉ U) :
+theorem away {x : ℂ} (hu : IsClosed U) (out : x ∉ U) :
     ∀ᶠ y in 𝓝 x, y ∈ S ∪ U → y ∈ S := by
   filter_upwards [hu.isOpen_compl.mem_nhds (show x ∈ Uᶜ from out)] with y hy
   exact fun h => h.resolve_right hy
@@ -2361,18 +2361,18 @@ open Gap
 variable {u : ℂ} {p : ℕ → ℂ} {X Y : ℕ → ℤ} {i j k : ℕ}
     {a b c d : ℂ} {E F : Rows.Edges} {P Q : Finset ℂ} {l r : ℝ} {S U : Set ℂ}
 
-private theorem segment_closed (a b : ℂ) : IsClosed (segment ℝ a b) := by
+theorem segment_closed (a b : ℂ) : IsClosed (segment ℝ a b) := by
   rw [segment_eq_image']
   exact (isCompact_Icc.image (continuous_const.add
     (continuous_id.smul continuous_const))).isClosed
 
-private theorem drawing_closed (T : Embedded u p X Y i j E a b P l S) : IsClosed S := by
+theorem drawing_closed (T : Embedded u p X Y i j E a b P l S) : IsClosed S := by
   induction T with
   | tip => exact segment_closed _ _
   | fork _ _ _ _ _ _ _ _ _ hl hr => exact (segment_closed _ _).union (hl.union hr)
 
 /-- The compact branches beyond the first segment miss the anchor. -/
-private theorem near_anchor (T : Embedded u p X Y i j E a b P l S) :
+theorem near_anchor (T : Embedded u p X Y i j E a b P l S) :
     ∀ᶠ x in 𝓝 a, x ∈ S → x ∈ segment ℝ a b := by
   cases T with
   | tip => exact Filter.Eventually.of_forall (fun _ hx => hx)
@@ -2384,7 +2384,7 @@ private theorem near_anchor (T : Embedded u p X Y i j E a b P l S) :
 
 /-- The wedge of the two child rays is the positive determinant
 increment times the hexagon inradius. -/
-private theorem child_wedge (hu : ‖u‖ = 1)
+theorem child_wedge (hu : ‖u‖ = 1)
     (tl : Embedded u p X Y i k E b c P l S)
     (tr : Embedded u p X Y k j F b d Q r U)
     (pos : Rows.det X Y i j < Rows.det X Y i k + Rows.det X Y k j) :
@@ -2396,7 +2396,7 @@ private theorem child_wedge (hu : ‖u‖ = 1)
     linarith
   exact_mod_cast hn
 
-private theorem cyclic_wedge {x y z : ℂ} (bal : x + y + z = 0) :
+theorem cyclic_wedge {x y z : ℂ} (bal : x + y + z = 0) :
     wedge x y = wedge y z ∧ wedge z x = wedge y z := by
   have hx : x = -(y+z) := calc
     x = (x+y+z) - (y+z) := by abel
@@ -2405,11 +2405,11 @@ private theorem cyclic_wedge {x y z : ℂ} (bal : x + y + z = 0) :
   simp only [wedge, Complex.neg_re, Complex.neg_im, Complex.add_re, Complex.add_im]
   constructor <;> ring
 
-private theorem ray_scale {x y : ℂ} (h : x ≠ y) : y-x = dist x y • ray x y := by
+theorem ray_scale {x y : ℂ} (h : x ≠ y) : y-x = dist x y • ray x y := by
   have hn : (↑(dist x y) : ℂ) ≠ 0 := by exact_mod_cast (dist_pos.mpr h).ne'
   rw [Complex.real_smul, ray, mul_div_cancel₀ _ hn]
 
-private theorem positive_turn (ha : b ≠ a) (hc : b ≠ c)
+theorem positive_turn (ha : b ≠ a) (hc : b ≠ c)
     (h : 0 < wedge (ray b a) (ray b c)) : 0 < area c b a := by
   rw [cycle, area, ray_scale ha, ray_scale hc]
   have he (v w : ℂ) (s t : ℝ) : wedge (s • v) (t • w) = s * t * wedge v w := by
@@ -2418,7 +2418,7 @@ private theorem positive_turn (ha : b ≠ a) (hc : b ≠ c)
   rw [he]
   exact mul_pos (mul_pos (dist_pos.mpr ha) (dist_pos.mpr hc)) h
 
-private theorem segment_area {x : ℂ} (c : ℂ) (hx : x ∈ segment ℝ b d) :
+theorem segment_area {x : ℂ} (c : ℂ) (hx : x ∈ segment ℝ b d) :
     ∃ t : ℝ, 0 ≤ t ∧ area b c x = t * area b c d := by
   rw [segment_eq_image'] at hx
   obtain ⟨t, ht, rfl⟩ := hx
@@ -2426,7 +2426,7 @@ private theorem segment_area {x : ℂ} (c : ℂ) (hx : x ∈ segment ℝ b d) :
   simp only [area, add_sub_cancel_left, wedge, Complex.smul_re, Complex.smul_im, smul_eq_mul]
   ring
 
-private theorem rotate_or {A B C : Prop} (h : A ∨ B ∨ C) : B ∨ C ∨ A := by
+theorem rotate_or {A B C : Prop} (h : A ∨ B ∨ C) : B ∨ C ∨ A := by
   rcases h with h | h | h
   · exact Or.inr (Or.inr h)
   · exact Or.inl h
@@ -2434,7 +2434,7 @@ private theorem rotate_or {A B C : Prop} (h : A ∨ B ∨ C) : B ∨ C ∨ A := 
 
 /-- The two boundary rays give area zero. The third ray lies on the
 other side of the supporting line of the incoming edge. -/
-private theorem avoids_angle {x : ℂ} (ht : 0 < area d b c)
+theorem avoids_angle {x : ℂ} (ht : 0 < area d b c)
     (hx : x ∈ segment ℝ b a ∨ x ∈ segment ℝ b c ∨ x ∈ segment ℝ b d) :
     ¬ InAngle c b a x := by
   rintro ⟨hc, ha⟩
@@ -2501,15 +2501,15 @@ namespace Contour
 variable {S U : Set ℂ} {P Q : Finset ℂ} {a b t o x y z : ℂ} {L K : List ℂ}
 
 /-- A trail together with the exclusion of marked points at its turns. -/
-private structure Bank (S : Set ℂ) (P : Finset ℂ) (a b : ℂ) (L : List ℂ) (t : ℂ) :
+structure Bank (S : Set ℂ) (P : Finset ℂ) (a b : ℂ) (L : List ℂ) (t : ℂ) :
     Prop where
   trail : Trail S P a b L t
   avoid : ∀ z ∈ (b::L).dropLast, z ∉ P
 
-private theorem single (e : Step S P a b) : Bank S P a b [] b :=
+theorem single (e : Step S P a b) : Bank S P a b [] b :=
   ⟨.last e, by simp⟩
 
-private theorem vertices (h : Trail S P a b L t) : ∀ z ∈ (b::L).dropLast, z ∈ S := by
+theorem vertices (h : Trail S P a b L t) : ∀ z ∈ (b::L).dropLast, z ∈ S := by
   induction h with
   | last => simp
   | @step a b c t L edge _ _ ih =>
@@ -2519,20 +2519,20 @@ private theorem vertices (h : Trail S P a b L t) : ∀ z ∈ (b::L).dropLast, z 
     · exact edge.sub (right_mem_segment ℝ _ _)
     · exact ih z hz
 
-private theorem ends (h : Trail S P a b L t) :
+theorem ends (h : Trail S P a b L t) :
     (b::L).dropLast ++ [t] = b::L := by
   induction h with
   | last => rfl
   | step _ _ _ ih => rw [List.dropLast_cons_cons, List.cons_append, ih]
 
-private theorem previous (h : Trail S P a b L t) (y : ℂ) :
+theorem previous (h : Trail S P a b L t) (y : ℂ) :
     (a::b::(L ++ [y])).dropLast.getLast? = some t := by
   change ((a::b::L) ++ [y]).dropLast.getLast? = some t
   rw [List.dropLast_append_cons]
   simp only [List.dropLast_singleton, List.append_nil, List.getLast?_cons_cons]
   exact List.getLast?_eq_some_iff.mpr ⟨_, (ends h).symm⟩
 
-private theorem last_step (h : Trail S P a b L t)
+theorem last_step (h : Trail S P a b L t)
     (prev : (a::b::L).dropLast.getLast? = some z) : Step S P z t := by
   induction h with
   | @last a b edge =>
@@ -2543,7 +2543,7 @@ private theorem last_step (h : Trail S P a b L t)
     simpa only [List.dropLast_cons_cons, List.getLast?_cons_cons] using prev
 
 /-- Only the common endpoint becomes a new internal vertex. -/
-private theorem Bank.join (h : Bank S P a b L x) (g : Bank S P x y K t)
+theorem Bank.join (h : Bank S P a b L x) (g : Bank S P x y K t)
     (hx : x ∉ P) (prev : (a::b::L).dropLast.getLast? = some z)
     (angle : 0 < area z x y ∧ Vacant S z x y) : Bank S P a b (L ++ y::K) t := by
   refine ⟨h.trail.concat g.trail ?_, ?_⟩
@@ -2561,10 +2561,10 @@ private theorem Bank.join (h : Bank S P a b L x) (g : Bank S P x y K t)
       · exact hx
     · exact g.avoid w hw
 
-private def Enlarges (S U : Set ℂ) (P Q : Finset ℂ) : Prop :=
+def Enlarges (S U : Set ℂ) (P Q : Finset ℂ) : Prop :=
   ∀ ⦃a b : ℂ⦄ ⦃L : List ℂ⦄ ⦃t : ℂ⦄, Bank S P a b L t → Bank U Q a b L t
 
-private theorem Enlarges.route (h : Enlarges S U P Q)
+theorem Enlarges.route (h : Enlarges S U P Q)
     (r : ∃ (x : ℂ) (L : List ℂ), Trail S P a x L t ∧
       (∀ z ∈ (x::L).dropLast, z ∉ P) ∧ L ≠ []) :
     ∃ (x : ℂ) (L : List ℂ), Trail U Q a x L t ∧
@@ -2573,7 +2573,7 @@ private theorem Enlarges.route (h : Enlarges S U P Q)
   have f := h (Bank.mk tr avoid)
   exact ⟨b, L, f.trail, f.avoid, ne⟩
 
-private theorem enlarge (hu : IsClosed U) (meet : ∀ x ∈ S, x ∈ U → x = o)
+theorem enlarge (hu : IsClosed U) (meet : ∀ x ∈ S, x ∈ U → x = o)
     (term : ∀ x ∈ Q, x ∈ P ∨ x ∈ U) (endpt : o ∈ P) :
     Enlarges S (S ∪ U) P Q := by
   intro a b L t h
@@ -2596,7 +2596,7 @@ private theorem enlarge (hu : IsClosed U) (meet : ∀ x ∈ S, x ∈ U → x = o
 
 /-- Add the stem and the other child at once. This preserves even the
 two banks incident to the root of the child. -/
-private theorem grow_fork (P : Finset ℂ) (hu : IsClosed U)
+theorem grow_fork (P : Finset ℂ) (hu : IsClosed U)
     (leaves : ∀ x ∈ insert b Q, x ∈ U)
     (siblings : ∀ x ∈ S, x ∈ U → x = b)
     (stem : ∀ x ∈ segment ℝ a b, x ∈ S ∪ U → x = b) :
@@ -2690,7 +2690,7 @@ open scoped Classical
 variable {a b : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ}
   (R : Reciprocal a b P l)
 
-private theorem finish_nil {s t : ℂ} (h : Trail S P a s [] t) : s = t := by
+theorem finish_nil {s t : ℂ} (h : Trail S P a s [] t) : s = t := by
   cases h
   rfl
 

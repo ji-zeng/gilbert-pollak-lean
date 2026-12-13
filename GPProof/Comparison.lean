@@ -801,7 +801,7 @@ open Set Gap
 
 variable {a b : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal a b P l}
 
-private theorem dart_in {q : Gap.Face} {L : List Gap.Face} (h : q ∈ L) :
+theorem dart_in {q : Gap.Face} {L : List Gap.Face} (h : q ∈ L) :
     (q.1,q.2.1) ∈ Gap.darts L ∧ (q.2.1,q.2.2) ∈ Gap.darts L ∧
       (q.2.2,q.1) ∈ Gap.darts L := by
   induction L with
@@ -812,20 +812,20 @@ private theorem dart_in {q : Gap.Face} {L : List Gap.Face} (h : q ∈ L) :
     · obtain ⟨h₁,h₂,h₃⟩ := ih g
       simp [Gap.darts,h₁,h₂,h₃]
 
-private theorem area_sum (a b c d : ℂ) {u v : ℝ} (h : u+v=1) :
+theorem area_sum (a b c d : ℂ) {u v : ℝ} (h : u+v=1) :
     area a b (u • c + v • d) = u * area a b c + v * area a b d := by
   rw [show u = 1-v by linarith]
   simp only [area,wedge,Complex.sub_re,Complex.sub_im,Complex.add_re,Complex.add_im,
     Complex.smul_re,Complex.smul_im,smul_eq_mul]
   ring
 
-private theorem on_side {a b z : ℂ} (h : z ∈ segment ℝ a b) : area a b z = 0 := by
+theorem on_side {a b z : ℂ} (h : z ∈ segment ℝ a b) : area a b z = 0 := by
   obtain ⟨u,v,_,_,he,rfl⟩ := h
   rw [area_sum _ _ _ _ he]
   simp only [area,wedge,Complex.sub_re,Complex.sub_im]
   ring
 
-private theorem off_sides {a b c z : ℂ} (ht : 0 < area a b c)
+theorem off_sides {a b c z : ℂ} (ht : 0 < area a b c)
     (h : z ∈ openSegment ℝ a b) : 0 < area b c z ∧ 0 < area c a z := by
   obtain ⟨u,v,hu,hv,he,rfl⟩ := h
   have ha : area b c b = 0 := by simp [area,wedge]
@@ -913,7 +913,7 @@ open scoped Classical Topology
 open Set Gap Filter Metric
 variable {a b : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal a b P l}
 
-private theorem to_triangle {U : Set ℂ} {a b c z : ℂ} (cv : Convex ℝ U)
+theorem to_triangle {U : Set ℂ} {a b c z : ℂ} (cv : Convex ℝ U)
     (ha : a ∈ U) (hb : b ∈ U) (hc : c ∈ U)
     (hg : 0 ≤ area a b z) (hu : 0 < area b c z) (hv : 0 < area c a z) : z ∈ U := by
   let u := area b c z
@@ -1032,7 +1032,7 @@ open scoped Classical Topology
 open Set Gap Filter Metric
 variable {a b : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal a b P l}
 
-private theorem side_near {a b c z : ℂ} (ht : 0 < area a b c)
+theorem side_near {a b c z : ℂ} (ht : 0 < area a b c)
     (hz : z ∈ openSegment ℝ a b) :
     ∀ᶠ w in 𝓝 z, area a b w = 0 → w ∈ segment ℝ a b := by
   obtain ⟨hl,hr⟩ := off_sides ht hz
@@ -1058,7 +1058,7 @@ variable (G : Plans R S)
 def Only (x : G.Index) (d : Fin 3) (y : G.Index) : Prop :=
   ∀ v e, G.Match x v d e → v = y
 
-private theorem next_tile {x y w : G.Index} {d : Fin 3} {z : ℂ}
+theorem next_tile {x y w : G.Index} {d : Fin 3} {z : ℂ}
     (hx : G.Only x d y) (hz : z ∈ openSegment ℝ (G.site x d) (G.site x (d+1)))
     (hw : z ∈ G.common x w) : w = y := by
   obtain ⟨e,f,hp,he⟩ := G.mem_common.mp hw
@@ -1153,7 +1153,7 @@ open Set Gap
 
 /-- An oriented pair determines its triangle occurrence, even if the
 coordinates of several occurrences agree. -/
-private theorem dart_index (F : List Gap.Face) (h : (Gap.darts F).Nodup)
+theorem dart_index (F : List Gap.Face) (h : (Gap.darts F).Nodup)
     (i j : Fin F.length) (q : ℕ × ℕ)
     (hi : q ∈ Gap.darts [F.get i]) (hj : q ∈ Gap.darts [F.get j]) : i = j := by
   induction F with

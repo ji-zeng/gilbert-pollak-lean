@@ -259,7 +259,7 @@ theorem Line.propagate (L : A.Line x v) (hv : ‖v‖ = 1) (h : A.Greatest g u)
   Contact.propagate (f := u ∘ L.move) (P := fun s => ¬ A.AffineAt u (L.move s))
     isPreconnected_Ioo (fun _ ht => L.contactChart hv h ht) start
 
-private theorem in_diameter {r t : ℝ} (c v : ℂ) (ht : |t| ≤ r) :
+theorem in_diameter {r t : ℝ} (c v : ℂ) (ht : |t| ≤ r) :
     c + t • v ∈ segment ℝ (c - r • v) (c + r • v) := by
   obtain ⟨a, b, ha, hb, hab, he⟩ :=
     Icc_subset_segment (show t ∈ Icc (-r) r from abs_le.mp ht)
@@ -600,7 +600,7 @@ variable (A)
 /-- A single chart and radius give a continuous short segment through
 the center and any nearby point. The opposite point is uniquely determined
 within this chart, independent of all choices of lifts on other sheets. -/
-private theorem short_segments (x : D) (hx : A.inside x) :
+theorem short_segments (x : D) (hx : A.inside x) :
     ∃ r > 0, ∀ y, dist y x < r → ∃ (p : ℝ → D) (v : ℂ),
       p 0 = x ∧ p (dist y x) = y ∧
       ContinuousOn p (Icc (-r) r) ∧ (∀ t ∈ Icc (-r) r, A.inside (p t)) ∧
@@ -676,7 +676,7 @@ theorem uniform_midpoint (x : D) (hx : A.inside x) :
 
 /-- Both a chart center and a boundary sector have the radial extension
 property. Only the latter needs a separate hypothesis. -/
-private theorem all_radial (hr : A.Radial) (x : D) :
+theorem all_radial (hr : A.Radial) (x : D) :
     ∃ r > 0, ∀ y, A.inside y → dist y x < r → ∃ (p : ℝ → D) (v : ℂ),
       p 0 = x ∧ p (dist y x) = y ∧
       ContinuousOn p (Icc 0 r) ∧ (∀ t ∈ Ioo 0 r, A.inside (p t)) ∧
@@ -693,7 +693,7 @@ private theorem all_radial (hr : A.Radial) (x : D) :
 
 /-- A cone with apex value b at x bounds all competitors whose value
 at x is at most b and whose global upper bound is M. -/
-private theorem radial_estimate (hr : A.Radial) (x : D) :
+theorem radial_estimate (hr : A.Radial) (x : D) :
     ∃ r > 0, ∀ y, A.inside y → dist y x < r → ∀ u, A.ConvexHeight u →
       ∀ b M : ℝ, u x ≤ b → (∀ z, u z ≤ M) →
         u y ≤ (M-b) * dist y x / r + b := by
@@ -866,24 +866,24 @@ theorem lifts_eqOn {I : Set ℝ} (hI : IsPreconnected I) {p q : ℝ → D}
 
 /-- Arclength and direction are fixed by the ordered endpoints whenever
 a chord exists. -/
-private def spanLength (a b : D) := dist (A.dev b) (A.dev a)
+def spanLength (a b : D) := dist (A.dev b) (A.dev a)
 
-private def direction (a b : D) : ℂ :=
+def direction (a b : D) : ℂ :=
   (A.spanLength a b)⁻¹ • (A.dev b - A.dev a)
 
-private def domain (a b : D) := Ioo (0 : ℝ) (A.spanLength a b)
+def domain (a b : D) := Ioo (0 : ℝ) (A.spanLength a b)
 
 /-- A reparametrized chord starts at time zero. -/
-private structure Lifted (a b : D) (p : ℝ → D) : Prop where
+structure Lifted (a b : D) (p : ℝ → D) : Prop where
   continuous : ContinuousOn p (A.domain a b)
   inside : ∀ t ∈ A.domain a b, A.inside (p t)
   dev : ∀ t ∈ A.domain a b, A.dev (p t) = A.dev a + t • A.direction a b
   near : ∀ t ∈ A.domain a b, dist (p t) a ≤ t
 
-private def pairChords (a b : D) : Set (Set D) :=
+def pairChords (a b : D) : Set (Set D) :=
   {S | 0 < A.spanLength a b ∧ ∃ p, A.Lifted a b p ∧ S = p '' A.domain a b}
 
-private theorem normalize {x : D} {v : ℂ} (hv : ‖v‖ = 1) (L : A.Line x v) :
+theorem normalize {x : D} {v : ℂ} (hv : ‖v‖ = 1) (L : A.Line x v) :
     L.move '' Ioo L.lo L.hi ∈ A.pairChords (L.move L.lo) (L.move L.hi) := by
   let a := L.move L.lo
   let b := L.move L.hi
@@ -936,7 +936,7 @@ private theorem normalize {x : D} {v : ℂ} (hv : ‖v‖ = 1) (L : A.Line x v) 
 /-- For a fixed ordered pair, evaluate a short distance after the
 initial endpoint. Each possible intrinsic value determines at most one
 open chord, by uniqueness of the interior lift. -/
-private theorem finite_pair {a b : D} {r : ℝ} (hr : 0 < r)
+theorem finite_pair {a b : D} {r : ℝ} (hr : 0 < r)
     (hf : ∀ w : ℂ, {z : D | dist z a < r ∧ A.dev z = w}.Finite) :
     (A.pairChords a b).Finite := by
   by_cases hab : 0 < A.spanLength a b
@@ -1109,7 +1109,7 @@ end SideChart
 /-- The midpoint between a point of the flat side and an interior
 point q has a whole neighborhood swept out by segments to q from
 nearby points of that same side. -/
-private theorem swept_neighborhood (N : ℂ →L[ℝ] ℝ) {r : ℝ} (hr : 0 < r)
+theorem swept_neighborhood (N : ℂ →L[ℝ] ℝ) {r : ℝ} (hr : 0 < r)
     {q : ℂ} (hq : 0 < N q) :
     ∀ᶠ z in 𝓝 ((1 / 2 : ℝ) • q), ∃ (w : ℂ) (t : ℝ),
       w ∈ halfDisk N r ∧ N w = 0 ∧ 0 < t ∧ t < 1 ∧ z = (1 - t) • w + t • q := by
@@ -1380,7 +1380,7 @@ def AlongAffine (A : Atlas D) (u : D → ℝ) {x : D} {v : ℂ} (L : A.Line x v)
 
 variable {A : Atlas D} {x y z : D} {v w : ℂ} {L : A.Line x v} {K : A.Line y w}
 
-private theorem closed_trace_continuous (L : A.Line x v) :
+theorem closed_trace_continuous (L : A.Line x v) :
     ContinuousOn L.move (Icc L.lo L.hi) := by
   apply Metric.continuousOn_iff.mpr
   intro t ht ε hε
@@ -1389,7 +1389,7 @@ private theorem closed_trace_continuous (L : A.Line x v) :
   rw [Real.dist_eq] at hst
   exact (L.length s hs t ht).trans_lt hst
 
-private theorem open_parameter (L : A.Line x v) {t : ℝ} (ht : t ∈ Icc L.lo L.hi)
+theorem open_parameter (L : A.Line x v) {t : ℝ} (ht : t ∈ Icc L.lo L.hi)
     (hi : A.inside (L.move t)) : t ∈ Ioo L.lo L.hi := by
   refine ⟨lt_of_le_of_ne ht.1 ?_, lt_of_le_of_ne ht.2 ?_⟩
   · intro he
@@ -1399,7 +1399,7 @@ private theorem open_parameter (L : A.Line x v) {t : ℝ} (ht : t ∈ Icc L.lo L
     apply L.ends.2
     rwa [← he]
 
-private theorem dev_increment (L : A.Line x v) {s t : ℝ}
+theorem dev_increment (L : A.Line x v) {s t : ℝ}
     (hs : s ∈ Icc L.lo L.hi) (ht : t ∈ Icc L.lo L.hi) :
     A.dev (L.move t) = A.dev (L.move s) + (t-s) • v := by
   rw [L.straight t ht, L.straight s hs, sub_smul, add_assoc, add_sub_cancel]
@@ -1407,7 +1407,7 @@ private theorem dev_increment (L : A.Line x v) {s t : ℝ}
 /-- The times on the first chord which lie on the closed second chord
 form a closed set. At any interior time in this set both parameters are
 interior, and matching small increments keeps the lifts together. -/
-private theorem shared_subset (hpar : v = w ∨ v = -w)
+theorem shared_subset (hpar : v = w ∨ v = -w)
     (h1 : z ∈ L.move '' Ioo L.lo L.hi) (h2 : z ∈ K.move '' Ioo K.lo K.hi) :
     L.move '' Ioo L.lo L.hi ⊆ K.move '' Ioo K.lo K.hi := by
   let S := Icc L.lo L.hi ∩ L.move ⁻¹' (K.move '' Icc K.lo K.hi)
@@ -1477,7 +1477,7 @@ theorem Line.shared_chord (hpar : v = w ∨ v = -w)
 nonnegative. If it vanishes at an interior time, both nearby half-chords
 are contacts. Any supporting line of the contacts therefore contains
 the chord direction. -/
-private theorem affine_tangent {u : D → ℝ} (hv : ‖v‖ = 1) (hl : A.AlongAffine u L)
+theorem affine_tangent {u : D → ℝ} (hv : ‖v‖ = 1) (hl : A.AlongAffine u L)
     (hz : z ∈ L.move '' Ioo L.lo L.hi) (C : A.DevChart z)
     {r : ℝ} (hr : 0 < r) (hr' : r < C.r) (q : ℂ) (M : ℂ →L[ℝ] ℝ)
     (hlower : ∀ a ∈ closedBall (A.dev z) r,
@@ -1527,7 +1527,7 @@ private theorem affine_tangent {u : D → ℝ} (hv : ‖v‖ = 1) (hl : A.AlongA
 
 /-- In the plane the kernel of this nonzero normal has just two
 unit vectors. -/
-private theorem axis_unit {q : ℂ} (hq : q ≠ 0) (hv : ‖v‖ = 1)
+theorem axis_unit {q : ℂ} (hq : q ≠ 0) (hv : ‖v‖ = 1)
     (hn : Contact.normal q v = 0) :
     v = ‖q‖⁻¹ • q ∨ v = -(‖q‖⁻¹ • q) := by
   let t := q⁻¹ * v
@@ -1602,7 +1602,7 @@ open scoped Topology
 
 variable {D : Type*} [MetricSpace D] {A : Atlas D} {u : D → ℝ}
 
-private theorem affine_germ {x : D} (h : A.AffineAt u x) :
+theorem affine_germ {x : D} (h : A.AffineAt u x) :
     ∃ (L : ℂ →L[ℝ] ℝ) (c : ℝ), ∀ᶠ y in 𝓝 x, u y = L (A.dev y) + c := by
   obtain ⟨L, hL⟩ := h
   refine ⟨L, u x - L (A.dev x), hL.mono ?_⟩
@@ -1612,7 +1612,7 @@ private theorem affine_germ {x : D} (h : A.AffineAt u x) :
 
 /-- Agreement on an intrinsic neighborhood determines the entire affine
 map. For each requested direction, take a small step in the same chart. -/
-private theorem germ_unique {x : D} (hx : A.inside x)
+theorem germ_unique {x : D} (hx : A.inside x)
     {L M : ℂ →L[ℝ] ℝ} {a b : ℝ}
     (h : ∀ᶠ y in 𝓝 x, L (A.dev y) + a = M (A.dev y) + b) :
     ∀ z : ℂ, L z + a = M z + b := by
@@ -1640,7 +1640,7 @@ private theorem germ_unique {x : D} (hx : A.inside x)
   linarith only [h₀, hlin (A.dev x), hlin z]
 
 /-- Decompose a linear functional along a unit vector and its quarter-turn. -/
-private theorem linear_split {v : ℂ} (hv : ‖v‖ = 1) (L : ℂ →L[ℝ] ℝ) (z : ℂ) :
+theorem linear_split {v : ℂ} (hv : ‖v‖ = 1) (L : ℂ →L[ℝ] ℝ) (z : ℂ) :
     L z = L v * dot v z + L (Complex.I * v) * wedge v z := by
   have h : z = dot v z • v + wedge v z • (Complex.I * v) := by
     apply Complex.ext <;>
@@ -1654,7 +1654,7 @@ private theorem linear_split {v : ℂ} (hv : ‖v‖ = 1) (L : ℂ →L[ℝ] ℝ
   linarith only [he]
 
 /-- The two row directions determine the normalized affine coordinates. -/
-private theorem linear_form {v : ℂ} (hv : ‖v‖ = 1) (L : ℂ →L[ℝ] ℝ) (z : ℂ) :
+theorem linear_form {v : ℂ} (hv : ‖v‖ = 1) (L : ℂ →L[ℝ] ℝ) (z : ℂ) :
     L z = form v (L (vec v 0 (-1))) (L v) z := by
   let e := vec v 0 (-1)
   have hw : wedge v e ≠ 0 := by

@@ -19,7 +19,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GilbertPollak.Plane.Gap
 
-private theorem wedge_ray (x y z : ℂ) :
+theorem wedge_ray (x y z : ℂ) :
     wedge (ray x y) (z-x) = (dist x y)⁻¹ * area x y z := by
   rw [ray, div_eq_inv_mul, ← Complex.ofReal_inv, ← Complex.real_smul]
   simp only [area, wedge, Complex.smul_re, Complex.smul_im, smul_eq_mul]
@@ -45,7 +45,7 @@ theorem disjoint_angles {a b c d z : ℂ} (h : InAngle c b a z) (g : InAngle d b
   rw [reverse c b z, neg_pos] at hc
   exact (not_lt_of_ge g.2.le) hc
 
-private theorem angle_of_signs {x y b z : ℂ} (hx : x ≠ b) (hy : y ≠ b)
+theorem angle_of_signs {x y b z : ℂ} (hx : x ≠ b) (hy : y ≠ b)
     (u : wedge (ray b x) (z-b) ≤ 0) (v : 0 ≤ wedge (ray b y) (z-b)) :
     ClosedAngle x b y z := by
   rw [wedge_ray] at u v
@@ -117,7 +117,7 @@ variable {A B : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal A 
 
 /-- In a split fan the strict determinant inequalities on either
 side of the cut imply the strict inequalities for the whole angle. -/
-private theorem fan_inside {a b c : ℂ} {F : List (ℂ × ℂ × ℂ)} (h : Fan a b c F) :
+theorem fan_inside {a b c : ℂ} {F : List (ℂ × ℂ × ℂ)} (h : Fan a b c F) :
     ∀ q ∈ F, ∀ x, InAngle q.1 q.2.1 q.2.2 x → InAngle a b c x := by
   induction h with
   | whole _ =>
@@ -142,13 +142,13 @@ private theorem fan_inside {a b c : ℂ} {F : List (ℂ × ℂ × ℂ)} (h : Fan
       rw [det]
       exact add_pos (mul_pos inside.1 hc) (mul_pos turn hz)
 
-private def selectSlot (p : ℕ → ℂ) (k : ℕ) (f : Face) : Option (ℂ × ℂ × ℂ) :=
+def selectSlot (p : ℕ → ℂ) (k : ℕ) (f : Face) : Option (ℂ × ℂ × ℂ) :=
   if k = f.1 then some (p f.2.2,p f.1,p f.2.1)
   else if k = f.2.1 then some (p f.1,p f.2.1,p f.2.2)
   else if k = f.2.2 then some (p f.2.1,p f.2.2,p f.1)
   else none
 
-private theorem star_as_filter (p : ℕ → ℂ) (k : ℕ) (F : List Face) :
+theorem star_as_filter (p : ℕ → ℂ) (k : ℕ) (F : List Face) :
     Gap.star p k F = F.filterMap (selectSlot p k) := by
   induction F with
   | nil => rfl
@@ -160,10 +160,10 @@ private theorem star_as_filter (p : ℕ → ℂ) (k : ℕ) (F : List Face) :
 
 variable (G : Plans R S)
 
-private def angleTriple (x : G.Index) (d : Fin 3) : ℂ × ℂ × ℂ :=
+def angleTriple (x : G.Index) (d : Fin 3) : ℂ × ℂ × ℂ :=
   (G.site x (d+2),G.site x d,G.site x (d+1))
 
-private theorem select_iff (x : G.Index) (k : ℕ) (q : ℂ × ℂ × ℂ) :
+theorem select_iff (x : G.Index) (k : ℕ) (q : ℂ × ℂ × ℂ) :
     selectSlot (G x.1).pos k (G.face x) = some q ↔
       ∃ d, G.slot x d = k ∧ G.angleTriple x d = q := by
   obtain ⟨_,h₁,h₂,_⟩ := (G x.1).triangles (G.face x) (List.get_mem _ x.2)
@@ -190,14 +190,14 @@ private theorem select_iff (x : G.Index) (k : ℕ) (q : ℂ × ℂ × ℂ) :
 variable (reg : G.Regular) {i : Fin (R.n + 1)} {k : ℕ} {u : G.Point}
 
 include reg in
-private theorem select_corner (hu : G.Slot i k u) (j : Fin (G i).faces.length) (d : Fin 3)
+theorem select_corner (hu : G.Slot i k u) (j : Fin (G i).faces.length) (d : Fin 3)
     (hc : G.corner ⟨i,j⟩ d = u) :
     selectSlot (G i).pos k ((G i).faces.get j) = some (G.angleTriple ⟨i,j⟩ d) := by
   apply (G.select_iff ⟨i,j⟩ k _).mpr
   exact ⟨d,reg.unique ⟨⟨i,j⟩,d,rfl,rfl,hc⟩ hu,rfl⟩
 
 include reg in
-private theorem sectors_of_slot (hu : G.Slot i k u) (q : ℂ × ℂ × ℂ) :
+theorem sectors_of_slot (hu : G.Slot i k u) (q : ℂ × ℂ × ℂ) :
     q ∈ Gap.star (G i).pos k (G i).faces ↔
       ∃ (x : G.Index) (d : Fin 3), x.1 = i ∧ G.corner x d = u ∧ G.angleTriple x d = q := by
   rw [star_as_filter,List.mem_filterMap]
@@ -272,7 +272,7 @@ namespace GilbertPollak.Plane.Plans
 open scoped Classical Topology
 open Set Gap Filter Metric
 
-private theorem angle_approx {a b c z : ℂ} {Q : ℂ → Prop}
+theorem angle_approx {a b c z : ℂ} {Q : ℂ → Prop}
     (ht : 0 < area a b c) (hz : ClosedAngle a b c z) (hq : ∀ᶠ w in 𝓝 z, Q w) :
     ∃ w, InAngle a b c w ∧ Q w := by
   let path (t : ℝ) := z + t • (a - b + (c - b))
@@ -295,7 +295,7 @@ private theorem angle_approx {a b c z : ℂ} {Q : ℂ → Prop}
   exact ⟨add_pos_of_nonneg_of_pos hz.1 (mul_pos hpos ht),
     add_pos_of_nonneg_of_pos hz.2 (mul_pos hpos ht)⟩
 
-private theorem angle_triangle {U : Set ℂ} {a b c z : ℂ} (cv : Convex ℝ U)
+theorem angle_triangle {U : Set ℂ} {a b c z : ℂ} (cv : Convex ℝ U)
     (ha : a ∈ U) (hb : b ∈ U) (hc : c ∈ U)
     (hp : 0 < area b c z) (hz : ClosedAngle c a b z) : z ∈ U := by
   let u := area b c z
@@ -318,25 +318,25 @@ variable {a b : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal a 
 variable (G : Plans R S)
 variable {x y : G.Index} {d e : Fin 3} {u : G.Point} {z : ℂ}
 
-private theorem through_corner (fan : G.diskFan u) (hx : u ∈ G.seams.part x) :
+theorem through_corner (fan : G.diskFan u) (hx : u ∈ G.seams.part x) :
     ∃ d, G.corner x d = u := by
   obtain ⟨v, k, hk, _⟩ := fan.1 (G.seams.pos u)
   rw [← hk] at hx ⊢
   exact G.corner_transport hx
 
-private theorem in_cone (d : Fin 3) (hx : z ∈ G.triangle x) : G.closedCone x d z := by
+theorem in_cone (d : Fin 3) (hx : z ∈ G.triangle x) : G.closedCone x d z := by
   have h := G.side_support x (d+2) hx
   rw [show d+2+1 = d by fin_cases d <;> rfl] at h
   exact ⟨h, G.side_support x d hx⟩
 
-private theorem cone_approx {Q : ℂ → Prop} (hz : G.closedCone x d z)
+theorem cone_approx {Q : ℂ → Prop} (hz : G.closedCone x d z)
     (hq : ∀ᶠ w in 𝓝 z, Q w) : ∃ w, G.openCone x d w ∧ Q w := by
   have h := G.cyclic x d
   rw [cycle, cycle] at h
   exact angle_approx h hz hq
 
 /-- In a fan even a closed cone cannot meet the open cone of a different tile. -/
-private theorem open_closed_eq (fan : G.diskFan u)
+theorem open_closed_eq (fan : G.diskFan u)
     (hx : G.corner x d = u) (hy : G.corner y e = u)
     (hz : G.openCone x d z) (hw : G.closedCone y e z) : x = y := by
   have near : ∀ᶠ w in 𝓝 z, G.openCone x d w :=
@@ -348,7 +348,7 @@ private theorem open_closed_eq (fan : G.diskFan u)
 /-- Near a matched side the two tiles cover both half-planes. Any incident
 cone reaching that open side has strict points in at least one of the
 two closed tiles, so it must be one of the two. -/
-private theorem side_contact (hs : G.Simple) (hp : G.bankPairs) (hu : G.inside u)
+theorem side_contact (hs : G.Simple) (hp : G.bankPairs) (hu : G.inside u)
     (fan : G.diskFan u) (hx : G.ClosedSide x d u) (hy : G.corner y e = u)
     (hz : z ∈ openSegment ℝ (G.site x d) (G.site x (d+1)))
     (hw : G.closedCone y e z) : x = y ∨ ∃ f, G.Match x y d f := by
@@ -371,7 +371,7 @@ private theorem side_contact (hs : G.Simple) (hp : G.bankPairs) (hu : G.inside u
 
 /-- Keeping the opposite side strict removes both far endpoints.
 The only remaining noncentral boundary contacts lie on open radial sides. -/
-private theorem radial_contact (hx : z ∈ G.triangle x) (hz : z ≠ G.site x d)
+theorem radial_contact (hx : z ∈ G.triangle x) (hz : z ≠ G.site x d)
     (ho : 0 < area (G.site x (d+1)) (G.site x (d+2)) z)
     (hn : ¬ G.openCone x d z) :
     ∃ i, G.ClosedSide x i (G.corner x d) ∧
@@ -403,7 +403,7 @@ private theorem radial_contact (hx : z ∈ G.triangle x) (hz : z ≠ G.site x d)
     · rw [eq]
       exact he.symm
 
-private theorem cone_overlap (hs : G.Simple) (hp : G.bankPairs) (hu : G.inside u)
+theorem cone_overlap (hs : G.Simple) (hp : G.bankPairs) (hu : G.inside u)
     (fan : G.diskFan u) (hd : G.corner x d = u) (he : G.corner y e = u)
     (ho : 0 < area (G.site x (d+1)) (G.site x (d+2)) z)
     (hx : z ∈ G.triangle x) (hy : z ∈ G.triangle y) :
@@ -423,7 +423,7 @@ private theorem cone_overlap (hs : G.Simple) (hp : G.bankPairs) (hu : G.inside u
   · exact same eq
   · exact G.glued m (openSegment_subset_segment ℝ _ _ hseg)
 
-private theorem opposite_strict (u : G.Point) : ∀ᶠ z in 𝓝 (G.seams.pos u),
+theorem opposite_strict (u : G.Point) : ∀ᶠ z in 𝓝 (G.seams.pos u),
     ∀ x d, G.corner x d = u → 0 < area (G.site x (d+1)) (G.site x (d+2)) z := by
   refine eventually_all.mpr fun x => eventually_all.mpr fun d => ?_
   by_cases h : G.corner x d = u
@@ -478,10 +478,10 @@ open scoped Classical
 variable {a b : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal a b P l}
 variable (G : Plans R S)
 
-private def centerOf (a b c : ℂ) : ℂ :=
+def centerOf (a b c : ℂ) : ℂ :=
   (1/3 : ℝ) • a + (2/3 : ℝ) • ((1/2 : ℝ) • b + (1/2 : ℝ) • c)
 
-private theorem center_pos {p q r : ℂ} (ht : 0 < area p q r) :
+theorem center_pos {p q r : ℂ} (ht : 0 < area p q r) :
     0 < area p q (centerOf p q r) ∧ 0 < area q r (centerOf p q r) ∧
       0 < area r p (centerOf p q r) := by
   have pos := mul_pos (show (0:ℝ) < 1/3 by norm_num) ht
@@ -489,7 +489,7 @@ private theorem center_pos {p q r : ℂ} (ht : 0 < area p q r) :
     Complex.smul_re,Complex.smul_im,smul_eq_mul] at pos ⊢
   exact ⟨by convert pos using 1; ring, by convert pos using 1; ring, by convert pos using 1; ring⟩
 
-private theorem center_inside (x : G.Index) : ∃ u ∈ G.seams.part x, G.inside u := by
+theorem center_inside (x : G.Index) : ∃ u ∈ G.seams.part x, G.inside u := by
   have cv : Convex ℝ (G.triangle x) := convex_convexHull ℝ _
   have point (d : Fin 3) : G.site x d ∈ G.triangle x :=
     subset_convexHull ℝ _ (mem_range_self d)
@@ -509,14 +509,14 @@ private theorem center_inside (x : G.Index) : ∃ u ∈ G.seams.part x, G.inside
   · exact hc.2.1
   · exact hc.2.2
 
-private theorem at_vertex {p q r z : ℂ} (ht : 0 < area p q r)
+theorem at_vertex {p q r z : ℂ} (ht : 0 < area p q r)
     (hp : area p q z = 0) (hr : area r p z = 0) : z = p := by
   have hc := coords p q r z
   have hq : 0 < area q r z := by linarith only [ht,hp,hr,Gap.split p q r z]
   simp only [hp,hr,zero_smul,add_zero] at hc
   exact (smul_right_injective ℂ hq.ne' hc).symm
 
-private theorem area_affine (a b p q : ℂ) {s t : ℝ} (h : s+t = 1) :
+theorem area_affine (a b p q : ℂ) {s t : ℝ} (h : s+t = 1) :
     area a b (s • p + t • q) = s * area a b p + t * area a b q := by
   rw [show t = 1-s by linarith]
   simp only [area,wedge,Complex.sub_re,Complex.sub_im,Complex.add_re,Complex.add_im,
@@ -525,7 +525,7 @@ private theorem area_affine (a b p q : ℂ) {s t : ℝ} (h : s+t = 1) :
 
 /-- Every supporting line through a convex combination contains each
 endpoint of positive weight. At a corner two such lines fix the point. -/
-private theorem mix_inside {x : G.Index} {u v w : G.Point}
+theorem mix_inside {x : G.Index} {u v w : G.Point}
     (hu : u ∈ G.seams.part x) (hv : v ∈ G.seams.part x) (hw : w ∈ G.seams.part x)
     (hi : G.inside u) {s t : ℝ} (hs : 0 < s) (ht : 0 ≤ t) (h : s+t = 1)
     (eq : G.seams.pos w = s • G.seams.pos u + t • G.seams.pos v) : G.inside w := by
@@ -574,13 +574,13 @@ theorem tile_inside (x : G.Index) :
     (mem_image_of_mem G.sheets.p (show w.val ∈ G.seams.part x from hw)) hs.le ht h
   exact ⟨⟨z,G.mix_inside hv hw hz v.property hs ht h he⟩,hz,he⟩
 
-private def trimmed (x : G.Index) : Set {u | G.inside u} :=
+def trimmed (x : G.Index) : Set {u | G.inside u} :=
   Subtype.val ⁻¹' G.seams.part x
 
-private def group (k : Fin (R.n+1)) (F : List Face) : Set {u | G.inside u} :=
+def group (k : Fin (R.n+1)) (F : List Face) : Set {u | G.inside u} :=
   {u | ∃ x : G.Index, x.1 = k ∧ G.face x ∈ F ∧ u.val ∈ G.seams.part x}
 
-private structure StackRules : Prop where
+structure StackRules : Prop where
   reg : G.Regular
   tile : ∀ x : G.Index, (G.trimmed x).Nonempty ∧
     Convex ℝ ((fun u : {u | G.inside u} => G.sheets.p u) '' G.trimmed x)
@@ -593,12 +593,12 @@ private structure StackRules : Prop where
 
 variable {k : Fin (R.n+1)} {F : List Face} {q : Face} {i j : ℕ}
 
-private theorem pick_face (hq : q ∈ (G k).faces) :
+theorem pick_face (hq : q ∈ (G k).faces) :
     ∃ x : G.Index, x.1 = k ∧ G.face x = q := by
   obtain ⟨n, hn⟩ := List.mem_iff_get.mp hq
   exact ⟨⟨k,n⟩, rfl, hn⟩
 
-private theorem group_cons {x : G.Index} (hk : x.1 = k) (hq : G.face x = q) :
+theorem group_cons {x : G.Index} (hk : x.1 = k) (hq : G.face x = q) :
     G.group k (q::F) = G.trimmed x ∪ G.group k F := by
   ext u
   constructor
@@ -614,17 +614,17 @@ private theorem group_cons {x : G.Index} (hk : x.1 = k) (hq : G.face x = q) :
     · exact ⟨x,hk,List.mem_cons.mpr (.inl hq),hu⟩
     · exact ⟨y,hy,List.mem_cons.mpr (.inr hf),hu⟩
 
-private theorem slot_bounds {p : ℕ → ℂ} (h : Ears p i j F)
+theorem slot_bounds {p : ℕ → ℂ} (h : Ears p i j F)
     {x : G.Index} (hx : G.face x ∈ F) (e : Fin 3) : i ≤ G.slot x e ∧ G.slot x e ≤ j := by
   obtain ⟨h₁,h₂,h₃,h₄,_⟩ := h.faces _ hx
   unfold slot
   split_ifs <;> omega
 
-private theorem ear_base {p : ℕ → ℂ} (h : Ears p i j F) :
+theorem ear_base {p : ℕ → ℂ} (h : Ears p i j F) :
     ∃ q ∈ F, q.1 = i ∧ q.2.2 = j := by
   cases h <;> exact ⟨_,List.mem_cons_self,rfl,rfl⟩
 
-private theorem match_base {x : G.Index} {d : Fin 3} (hk : x.1 = k)
+theorem match_base {x : G.Index} {d : Fin 3} (hk : x.1 = k)
     (hd : G.slot x d = i) (hd' : G.slot x (d+1) = j) (h : Ears (G k).pos i j F)
     (sub : ∀ q ∈ F, q ∈ (G k).faces) :
     ∃ y : G.Index, y.1 = k ∧ G.face y ∈ F ∧ G.Match x y d 2 := by
@@ -645,7 +645,7 @@ private theorem match_base {x : G.Index} {d : Fin 3} (hk : x.1 = k)
 
 /-- A vertex contact must be one of the two retained slots. At an
 open contact both slots must be retained, fixing the whole side. -/
-private theorem retained (rules : G.StackRules) {x y : G.Index} {d : Fin 3}
+theorem retained (rules : G.StackRules) {x y : G.Index} {d : Fin 3}
     {u : G.Point} (eq : x.1 = y.1)
     (gone : ∀ e, G.slot x (d+2) ≠ G.slot y e)
     (hx : u ∈ G.seams.part x) (hy : u ∈ G.seams.part y) :
@@ -671,7 +671,7 @@ private theorem retained (rules : G.StackRules) {x y : G.Index} {d : Fin 3}
     · exact (gone _ (he ▸ h₁)).elim
     · exact (gone _ (by rw [← he]; exact h₂)).elim
 
-private theorem join_ear (rules : G.StackRules) {x : G.Index} (d : Fin 3)
+theorem join_ear (rules : G.StackRules) {x : G.Index} (d : Fin 3)
     (hk : x.1 = k) (hq : G.face x = q)
     (hd : G.slot x d = i) (hd' : G.slot x (d+1) = j)
     (gone : G.slot x (d+2) < i ∨ j < G.slot x (d+2))
@@ -702,7 +702,7 @@ private theorem join_ear (rules : G.StackRules) {x : G.Index} (d : Fin 3)
         exact ⟨u,⟨hu,y,hy,hy',G.matched_mem m ⟨hu,hz⟩⟩,rfl⟩
     exact he.symm ▸ cv.inter (convex_segment _ _)
 
-private theorem stack_ears (rules : G.StackRules) (h : Ears (G k).pos i j F)
+theorem stack_ears (rules : G.StackRules) (h : Ears (G k).pos i j F)
     (sub : ∀ q ∈ F, q ∈ (G k).faces) :
     G.sheets.Stack G.inside (G.group k F) := by
   induction h with
@@ -736,7 +736,7 @@ private theorem stack_ears (rules : G.StackRules) (h : Ears (G k).pos i j F)
       rw [hq]
       exact Nat.lt_succ_self _
 
-private theorem stack_from_rules (rules : G.StackRules) (i : ℕ) (hi : i ≤ R.n) :
+theorem stack_from_rules (rules : G.StackRules) (i : ℕ) (hi : i ≤ R.n) :
     G.sheets.Stack G.inside {u | G.gap i u.val} := by
   let k : Fin (R.n+1) := ⟨i,Nat.lt_succ_of_le hi⟩
   have he : {u : {u | G.inside u} | G.gap i u.val} = G.group k (G k).faces := by
@@ -802,28 +802,28 @@ structure Rim where
   marked : ∀ m : ↥M, ∃ i k, (G i).C.inner.length ≤ k ∧ k < (G i).last ∧ G.Slot i k m.val
   original_slot : ∀ i : Fin (R.n + 1), G.Slot i (G i).C.inner.length (original i.val).val
 
-private theorem rim_first (i : Fin (R.n+1)) :
+theorem rim_first (i : Fin (R.n+1)) :
     (G i).pos (G i).C.inner.length = R.p i := by
   have he := (G i).C.stop
   rw [List.getLast?_eq_getElem?, List.length_cons, Nat.add_sub_cancel] at he
   have h := (G i).slots.2.2 _ _ he
   rwa [Nat.add_sub_cancel] at h
 
-private theorem rim_room (i : Fin (R.n+1)) :
+theorem rim_room (i : Fin (R.n+1)) :
     (G i).C.inner.length < (G i).last := by
   exact Nat.lt_add_of_pos_right (List.length_pos_iff.mpr (G i).C.nonempty)
 
-private theorem rim_next (n i : ℕ) : Network.nextMark n i ≤ n := by
+theorem rim_next (n i : ℕ) : Network.nextMark n i ≤ n := by
   unfold Network.nextMark
   split <;> omega
 
-private theorem rim_dart_ne (x : G.Index) (d : Fin 3) : G.site x d ≠ G.site x (d+1) := by
+theorem rim_dart_ne (x : G.Index) (d : Fin 3) : G.site x d ≠ G.site x (d+1) := by
   intro he
   have h := G.cyclic x d
   rw [he] at h
   simp [Gap.area, wedge] at h
 
-private theorem rim_site_inj (x : G.Index) : Function.Injective (G.site x) := by
+theorem rim_site_inj (x : G.Index) : Function.Injective (G.site x) := by
   intro d e h
   have h₀ : ∀ d e : Fin 3, d = e ∨ e = d+1 ∨ d = e+1 := by decide
   rcases h₀ d e with h' | rfl | rfl
@@ -833,7 +833,7 @@ private theorem rim_site_inj (x : G.Index) : Function.Injective (G.site x) := by
 
 /-- Construct the edge in its designated triangle. This specifies which
 lift is used even if a segment occurs elsewhere in the development. -/
-private theorem rim_edge (x : G.Index) (d : Fin 3) (z w : G.Point)
+theorem rim_edge (x : G.Index) (d : Fin 3) (z w : G.Point)
     (hz : G.corner x d = z) (hw : G.corner x (d+1) = w) :
     ∃ L : G.sheets.Edge z w, L.pts = {u | G.OpenSide x d u} := by
   subst z w
@@ -865,24 +865,24 @@ private theorem rim_edge (x : G.Index) (d : Fin 3) (z w : G.Point)
   · rintro ⟨hu,t,ht,he'⟩
     exact ⟨t,ht,G.seams.injective x (hf t) hu ((he t (Set.Ioo_subset_Icc_self ht)).trans he')⟩
 
-private def rimMarks : Finset G.Point :=
+def rimMarks : Finset G.Point :=
   (univ.filter fun q : G.Index × Fin 3 => G.outside q.1 q.2).image fun q => G.corner q.1 q.2
 
-private abbrev Mark := ↥G.rimMarks
+abbrev Mark := ↥G.rimMarks
 
-private theorem rim_mem (u : G.Point) : u ∈ G.rimMarks ↔
+theorem rim_mem (u : G.Point) : u ∈ G.rimMarks ↔
     ∃ q : G.Index × Fin 3, G.outside q.1 q.2 ∧ G.corner q.1 q.2 = u := by
   simp only [rimMarks,mem_image,mem_filter,mem_univ,true_and]
 
-private def rimDart (w : G.Mark) : G.Index × Fin 3 := ((G.rim_mem w).mp w.property).choose
+def rimDart (w : G.Mark) : G.Index × Fin 3 := ((G.rim_mem w).mp w.property).choose
 
-private theorem rim_out (w : G.Mark) : G.outside (G.rimDart w).1 (G.rimDart w).2 :=
+theorem rim_out (w : G.Mark) : G.outside (G.rimDart w).1 (G.rimDart w).2 :=
   ((G.rim_mem w).mp w.property).choose_spec.1
 
-private theorem rim_start (w : G.Mark) : G.corner (G.rimDart w).1 (G.rimDart w).2 = w.val :=
+theorem rim_start (w : G.Mark) : G.corner (G.rimDart w).1 (G.rimDart w).2 = w.val :=
   ((G.rim_mem w).mp w.property).choose_spec.2
 
-private theorem rim_unmarked {x : G.Index} {d : Fin 3} (ho : G.outside x d)
+theorem rim_unmarked {x : G.Index} {d : Fin 3} (ho : G.outside x d)
     {z : G.Point} (hz : G.OpenSide x d z) : z ∉ G.rimMarks := by
   intro hm
   obtain ⟨⟨y,e⟩,_,he⟩ := (G.rim_mem z).mp hm
@@ -898,21 +898,21 @@ private theorem rim_unmarked {x : G.Index} {d : Fin 3} (ho : G.outside x d)
     exact right_mem_segment ℝ _ _)
   exact (by decide : ∀ i : Fin 3, i+2 ≠ i) e (h₂.trans h₁.symm)
 
-private def rimGap (w : G.Mark) : Fin (R.n + 1) := (G.rimDart w).1.1
+def rimGap (w : G.Mark) : Fin (R.n + 1) := (G.rimDart w).1.1
 
-private def rimKey (w : G.Mark) : ℕ := G.slot (G.rimDart w).1 (G.rimDart w).2
+def rimKey (w : G.Mark) : ℕ := G.slot (G.rimDart w).1 (G.rimDart w).2
 
-private theorem rim_limits (w : G.Mark) :
+theorem rim_limits (w : G.Mark) :
     (G (G.rimGap w)).C.inner.length ≤ G.rimKey w ∧ G.rimKey w < (G (G.rimGap w)).last := by
   have ho := G.rim_out w
   have hl := ho.2.2
   rw [ho.2.1] at hl
   exact ⟨ho.1,hl⟩
 
-private theorem rim_slot (w : G.Mark) : G.Slot (G.rimGap w) (G.rimKey w) w.val :=
+theorem rim_slot (w : G.Mark) : G.Slot (G.rimGap w) (G.rimKey w) w.val :=
   ⟨_,_,rfl,rfl,G.rim_start w⟩
 
-private theorem rim_exists (i : Fin (R.n+1)) (k : ℕ)
+theorem rim_exists (i : Fin (R.n+1)) (k : ℕ)
     (hk : (G i).C.inner.length ≤ k) (hl : k < (G i).last) :
     ∃ w : G.Mark, G.Slot i k w.val := by
   have hb : Gap.Border 0 (G i).last k (k+1) := .inl ⟨Nat.zero_le _,rfl,hl⟩
@@ -922,11 +922,11 @@ private theorem rim_exists (i : Fin (R.n+1)) (k : ℕ)
     exact ⟨hk,rfl,hl⟩
   exact ⟨⟨G.corner x d,(G.rim_mem _).mpr ⟨(x,d),ho,rfl⟩⟩,x,d,hx,he,rfl⟩
 
-private def rimOriginal (i : ℕ) : G.Mark :=
+def rimOriginal (i : ℕ) : G.Mark :=
   let j : Fin (R.n+1) := ⟨min i R.n,Nat.lt_succ_of_le (min_le_right _ _)⟩
   (G.rim_exists j _ le_rfl (G.rim_room j)).choose
 
-private theorem rim_orig_slot (i : Fin (R.n+1)) :
+theorem rim_orig_slot (i : Fin (R.n+1)) :
     G.Slot i (G i).C.inner.length (G.rimOriginal i.val).val := by
   let j : Fin (R.n+1) := ⟨min i.val R.n,Nat.lt_succ_of_le (min_le_right _ _)⟩
   have e : j = i := Fin.ext (min_eq_left (Nat.le_of_lt_succ i.isLt))
@@ -934,7 +934,7 @@ private theorem rim_orig_slot (i : Fin (R.n+1)) :
   change G.Slot j (G j).C.inner.length (G.rimOriginal i.val).val at he
   rwa [e] at he
 
-private theorem rim_last (r : G.Regular) (i : Fin (R.n+1)) :
+theorem rim_last (r : G.Regular) (i : Fin (R.n+1)) :
     G.Slot i (G i).last (G.rimOriginal (Network.nextMark R.n i)).val := by
   let j : Fin (R.n+1) := ⟨Network.nextMark R.n i, Nat.lt_succ_of_le (rim_next _ _)⟩
   obtain ⟨u,hu⟩ := r.exists_slot i (G i).last le_rfl
@@ -945,7 +945,7 @@ private theorem rim_last (r : G.Regular) (i : Fin (R.n+1)) :
   rw [he] at hu
   exact hu
 
-private theorem rim_in (r : G.Regular) {i : Fin (R.n+1)} {k : ℕ} {u : G.Point}
+theorem rim_in (r : G.Regular) {i : Fin (R.n+1)} {k : ℕ} {u : G.Point}
     (hs : G.Slot i k u) (hk : (G i).C.inner.length ≤ k) (hl : k ≤ (G i).last) :
     u ∈ G.rimMarks := by
   rcases hl.eq_or_lt with rfl | hl
@@ -955,20 +955,20 @@ private theorem rim_in (r : G.Regular) {i : Fin (R.n+1)} {k : ℕ} {u : G.Point}
     rw [r.agree hs hw]
     exact w.property
 
-private theorem rim_end_mem (r : G.Regular) {x : G.Index} {d : Fin 3} (ho : G.outside x d) :
+theorem rim_end_mem (r : G.Regular) {x : G.Index} {d : Fin 3} (ho : G.outside x d) :
     G.corner x (d+1) ∈ G.rimMarks :=
   G.rim_in r (G.at_slot _ _) (by rw [ho.2.1]; exact ho.1.trans (Nat.le_succ _)) ho.2.2
 
-private def rimEnd (r : G.Regular) (w : G.Mark) : G.Mark :=
+def rimEnd (r : G.Regular) (w : G.Mark) : G.Mark :=
   ⟨G.corner (G.rimDart w).1 ((G.rimDart w).2+1),G.rim_end_mem r (G.rim_out w)⟩
 
-private theorem rim_end_slot (r : G.Regular) (w : G.Mark) :
+theorem rim_end_slot (r : G.Regular) (w : G.Mark) :
     G.Slot (G.rimGap w) (G.rimKey w + 1) (G.rimEnd r w).val :=
   ⟨_,_,rfl,(G.rim_out w).2.1,rfl⟩
 
 /-- In the half-open numbering, only the first slot can belong to
 another gap. Its developed position then determines the original label. -/
-private theorem rim_key_eq (ha : a ∉ P) (r : G.Regular) {i : Fin (R.n+1)} {k : ℕ}
+theorem rim_key_eq (ha : a ∉ P) (r : G.Regular) {i : Fin (R.n+1)} {k : ℕ}
     (w : G.Mark) (hw : G.Slot i k w.val) (hk : (G i).C.inner.length ≤ k)
     (hl : k < (G i).last) : G.rimGap w = i ∧ G.rimKey w = k := by
   have hw' := G.rim_slot w
@@ -985,7 +985,7 @@ private theorem rim_key_eq (ha : a ∉ P) (r : G.Regular) {i : Fin (R.n+1)} {k :
   exact (he (Fin.ext (R.sites_distinct ha ⟨Nat.zero_le _,Nat.le_of_lt_succ (G.rimGap w).isLt⟩
     ⟨Nat.zero_le _,Nat.le_of_lt_succ i.isLt⟩ eq))).elim
 
-private theorem rim_dart_eq (ha : a ∉ P) (r : G.Regular) {x : G.Index} {d : Fin 3}
+theorem rim_dart_eq (ha : a ∉ P) (r : G.Regular) {x : G.Index} {d : Fin 3}
     (ho : G.outside x d) (w : G.Mark) (hw : G.corner x d = w.val) : G.rimDart w = (x,d) := by
   obtain ⟨hi,hk⟩ := G.rim_key_eq ha r w (show G.Slot x.1 (G.slot x d) w.val from
     ⟨x,d,rfl,rfl,hw⟩) ho.1 (by have h := ho.2.2; rw [ho.2.1] at h; exact h)
@@ -998,7 +998,7 @@ private theorem rim_dart_eq (ha : a ∉ P) (r : G.Regular) {x : G.Index} {d : Fi
 
 /-- Reading a mark as an endpoint instead uses the opposite half-open
 convention. The final slot is the first slot of the next label. -/
-private theorem rim_end_inj (ha : a ∉ P) (r : G.Regular) :
+theorem rim_end_inj (ha : a ∉ P) (r : G.Regular) :
     Function.Injective (G.rimEnd r) := by
   intro w v eq
   have hw := G.rim_end_slot r w
@@ -1025,13 +1025,13 @@ private theorem rim_end_inj (ha : a ∉ P) (r : G.Regular) :
   unfold Network.nextMark at he
   split_ifs at he <;> omega
 
-private def rimStop (ha : a ∉ P) (r : G.Regular) : G.Mark ≃ G.Mark :=
+def rimStop (ha : a ∉ P) (r : G.Regular) : G.Mark ≃ G.Mark :=
   Equiv.ofBijective _ (Finite.injective_iff_bijective.mp (G.rim_end_inj ha r))
 
-private def rimRest (i : Fin (R.n + 1)) (k : ℕ) : Finset G.Mark :=
+def rimRest (i : Fin (R.n + 1)) (k : ℕ) : Finset G.Mark :=
   univ.filter fun v => G.rimGap v = i ∧ k ≤ G.rimKey v
 
-private theorem rim_rest_split [DecidableEq G.Mark] (r : G.Regular)
+theorem rim_rest_split [DecidableEq G.Mark] (r : G.Regular)
     {i : Fin (R.n+1)} {k : ℕ} (w : G.Mark)
     (hw : G.Slot i k w.val) (hi : G.rimGap w = i) (hk : G.rimKey w = k) :
     G.rimRest i k = insert w (G.rimRest i (k+1)) := by
@@ -1049,7 +1049,7 @@ private theorem rim_rest_split [DecidableEq G.Mark] (r : G.Regular)
     · exact ⟨hi,hk.ge⟩
     · exact ⟨he,Nat.le_of_lt h⟩
 
-private theorem rim_walk_from [δ : DecidableEq G.Mark] (ha : a ∉ P) (r : G.Regular)
+theorem rim_walk_from [δ : DecidableEq G.Mark] (ha : a ∉ P) (r : G.Regular)
     (i : Fin (R.n+1))
     (k : ℕ) (hk : (G i).C.inner.length ≤ k) (hl : k ≤ (G i).last)
     (w : G.Mark) (hw : G.Slot i k w.val) :
@@ -1081,7 +1081,7 @@ private theorem rim_walk_from [δ : DecidableEq G.Mark] (ha : a ∉ P) (r : G.Re
 termination_by (G i).last - k
 decreasing_by omega
 
-private theorem rim_walk (ha : a ∉ P) (r : G.Regular) (i : ℕ) (hi : i ≤ R.n) :
+theorem rim_walk (ha : a ∉ P) (r : G.Regular) (i : ℕ) (hi : i ≤ R.n) :
     @Walk _ _ (Equiv.refl G.Mark) (G.rimStop ha r) (fun u v => Classical.propDecidable (u = v))
       (G.rimOriginal i) (G.rimOriginal (Network.nextMark R.n i))
       (univ.filter fun w => i = (G.rimGap w).val) := by
@@ -1100,20 +1100,20 @@ private theorem rim_walk (ha : a ∉ P) (r : G.Regular) (i : ℕ) (hi : i ≤ R.
   rw [← hr]
   exact G.rim_walk_from ha r j _ le_rfl (G.rim_room j).le _ (G.rim_orig_slot j)
 
-private def rimSide (r : G.Regular) (w : G.Mark) :
+def rimSide (r : G.Regular) (w : G.Mark) :
     G.sheets.Edge w.val (G.rimEnd r w).val :=
   (G.rim_edge _ _ _ (G.rimEnd r w).val (G.rim_start w) rfl).choose
 
-private theorem rim_side (r : G.Regular) (w : G.Mark) :
+theorem rim_side (r : G.Regular) (w : G.Mark) :
     (G.rimSide r w).pts = {z | G.OpenSide (G.rimDart w).1 (G.rimDart w).2 z} :=
   (G.rim_edge _ _ _ (G.rimEnd r w).val (G.rim_start w) rfl).choose_spec
 
-private theorem rim_side_mem (r : G.Regular) (w : G.Mark) {z : G.Point}
+theorem rim_side_mem (r : G.Regular) (w : G.Mark) {z : G.Point}
     (hz : z ∈ (G.rimSide r w).pts) : G.OpenSide (G.rimDart w).1 (G.rimDart w).2 z := by
   rw [G.rim_side] at hz
   exact hz
 
-private theorem rim_covers (ha : a ∉ P) (r : G.Regular) (x : G.Index) (d : Fin 3)
+theorem rim_covers (ha : a ∉ P) (r : G.Regular) (x : G.Index) (d : Fin 3)
     (ho : G.outside x d) :
     ∃ w : G.Mark, G.corner x d = w.val ∧ G.corner x (d+1) = (G.rimEnd r w).val ∧
       (G.rimSide r w).pts = {z | G.OpenSide x d z} ∧ (G.rimGap w).val = x.1.val := by
@@ -1125,7 +1125,7 @@ private theorem rim_covers (ha : a ∉ P) (r : G.Regular) (x : G.Index) (d : Fin
   · rw [G.rim_side,he]
   · rw [rimGap,he]
 
-private theorem rim_outer (ha : a ∉ P) (r : G.Regular) (z : G.Point)
+theorem rim_outer (ha : a ∉ P) (r : G.Regular) (z : G.Point)
     (hz : ¬ G.inside z) (hm : z ∉ G.rimMarks) : ∃ w, z ∈ (G.rimSide r w).pts := by
   obtain ⟨x,d,ho,hx,hseg⟩ := not_not.mp hz
   obtain ⟨w,_,_,he,_⟩ := G.rim_covers ha r x d ho
@@ -1224,23 +1224,23 @@ structure SingleSector (G : Plans R S) (i : G.Index) (d : Fin 3) where
 open Gap
 
 /-- Displacement from the corner to a point moving along the opposite side. -/
-private def chord (x y z : ℂ) (t : ℝ) : ℂ :=
+def chord (x y z : ℂ) (t : ℝ) : ℂ :=
   (1-t) • (y-x) + t • (z-x)
 
-private def radial (x y z : ℂ) (t : ℝ) : ℂ :=
+def radial (x y z : ℂ) (t : ℝ) : ℂ :=
   ‖chord x y z t‖⁻¹ • chord x y z t
 
-private theorem chord_cont (x y z : ℂ) : Continuous (chord x y z) :=
+theorem chord_cont (x y z : ℂ) : Continuous (chord x y z) :=
   ((continuous_const.sub continuous_id).smul continuous_const).add
     (continuous_id.smul continuous_const)
 
-private theorem chord_det (x y z : ℂ) (t w : ℝ) :
+theorem chord_det (x y z : ℂ) (t w : ℝ) :
     wedge (chord x y z t) (chord x y z w) = (w-t) * area x y z := by
   simp only [chord,area,wedge,Complex.add_re,Complex.add_im,
     Complex.smul_re,Complex.smul_im,smul_eq_mul]
   ring
 
-private theorem chord_pos {x y z : ℂ} (h : 0 < area x y z) (t : ℝ) :
+theorem chord_pos {x y z : ℂ} (h : 0 < area x y z) (t : ℝ) :
     0 < ‖chord x y z t‖ := by
   apply norm_pos_iff.mpr
   intro he
@@ -1248,7 +1248,7 @@ private theorem chord_pos {x y z : ℂ} (h : 0 < area x y z) (t : ℝ) :
   rw [he,add_sub_cancel_left,one_mul] at hw
   exact h.ne (by simpa [wedge] using hw)
 
-private theorem radial_turn {x y z : ℂ} (h : 0 < area x y z) {t w : ℝ} (htw : t < w) :
+theorem radial_turn {x y z : ℂ} (h : 0 < area x y z) {t w : ℝ} (htw : t < w) :
     0 < wedge (radial x y z t) (radial x y z w) := by
   have hs (a b : ℂ) (u v : ℝ) : wedge (u • a) (v • b) = u * v * wedge a b := by
     simp only [wedge,Complex.smul_re,Complex.smul_im,smul_eq_mul]
@@ -1257,12 +1257,12 @@ private theorem radial_turn {x y z : ℂ} (h : 0 < area x y z) {t w : ℝ} (htw 
   exact mul_pos (mul_pos (inv_pos.mpr (chord_pos h _)) (inv_pos.mpr (chord_pos h _)))
     (mul_pos (sub_pos.mpr htw) h)
 
-private theorem radial_end (x y : ℂ) : ‖y-x‖⁻¹ • (y-x) = ray x y := by
+theorem radial_end (x y : ℂ) : ‖y-x‖⁻¹ • (y-x) = ray x y := by
   rw [ray,dist_comm,dist_eq_norm,Complex.real_smul,Complex.ofReal_inv,div_eq_inv_mul]
 
 /-- For radii smaller than the distance to the opposite side, the
 radial point is a strict mixture of the corner and the side point. -/
-private theorem radial_mem {x y z : ℂ} {U : Set ℂ} (cv : Convex ℝ U)
+theorem radial_mem {x y z : ℂ} {U : Set ℂ} (cv : Convex ℝ U)
     (hx : x ∈ U) (hy : y ∈ U) (hz : z ∈ U) (h : 0 < area x y z)
     {t s : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) (hs : 0 < s) (hsmall : s < ‖chord x y z t‖) :
     let p := x + s • radial x y z t
@@ -1302,7 +1302,7 @@ private theorem radial_mem {x y z : ℂ} {U : Set ℂ} (cv : Convex ℝ U)
 
 /-- The two supporting half planes give nonnegative coordinates. Their
 ratio selects a point on the opposite side on the same ray. -/
-private theorem radial_rep {x y z p : ℂ} (h : 0 < area x y z)
+theorem radial_rep {x y z p : ℂ} (h : 0 < area x y z)
     (hy : 0 ≤ area z x p) (hz : 0 ≤ area x y p) (hne : p ≠ x) :
     ∃ t ∈ Icc (0 : ℝ) 1, p = x + dist p x • radial x y z t := by
   let m := area z x p
@@ -1389,21 +1389,21 @@ open scoped Classical Topology
 
 /-- In the global parameter interval, corner number i occupies one
 closed subinterval, with coordinate ranging from zero to one. -/
-private def coord (n i : ℕ) (t : ℝ) : ℝ := ((n : ℝ) + 1) * t - i
+def coord (n i : ℕ) (t : ℝ) : ℝ := ((n : ℝ) + 1) * t - i
 
-private def band (n i : ℕ) : Set ℝ := coord n i ⁻¹' Icc 0 1
+def band (n i : ℕ) : Set ℝ := coord n i ⁻¹' Icc 0 1
 
-private theorem coord_cont (n i : ℕ) : Continuous (coord n i) := by
+theorem coord_cont (n i : ℕ) : Continuous (coord n i) := by
   unfold coord
   fun_prop
 
-private theorem band_closed (n i : ℕ) : IsClosed (band n i) :=
+theorem band_closed (n i : ℕ) : IsClosed (band n i) :=
   isClosed_Icc.preimage (coord_cont n i)
 
-private theorem coord_lt (n i : ℕ) {t w : ℝ} (htw : t < w) : coord n i t < coord n i w :=
+theorem coord_lt (n i : ℕ) {t w : ℝ} (htw : t < w) : coord n i t < coord n i w :=
   sub_lt_sub_right (mul_lt_mul_of_pos_left htw (by positivity : 0 < (n : ℝ) + 1)) _
 
-private theorem cover_bands (n : ℕ) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
+theorem cover_bands (n : ℕ) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     ∃ i ≤ n, t ∈ band n i := by
   have aux (m : ℕ) (s : ℝ) (hs : 0 ≤ s) (hm : s ≤ (m : ℝ) + 1) :
       ∃ i ≤ m, s - i ∈ Icc (0 : ℝ) 1 := by
@@ -1418,14 +1418,14 @@ private theorem cover_bands (n : ℕ) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
   have hp : 0 < (n : ℝ) + 1 := by positivity
   exact aux n (((n : ℝ) + 1) * t) (mul_nonneg hp.le ht.1) (mul_le_of_le_one_right hp.le ht.2)
 
-private theorem band_param {n i : ℕ} (hi : i ≤ n) {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) :
+theorem band_param {n i : ℕ} (hi : i ≤ n) {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) :
     ∃ t ∈ Icc (0 : ℝ) 1, coord n i t = a := by
   have hp : 0 < (n : ℝ) + 1 := by positivity
   refine ⟨(i + a) / (n + 1 : ℝ), ⟨div_nonneg (add_nonneg (Nat.cast_nonneg _) ha.1) hp.le,
     (div_le_one hp).mpr (add_le_add (by exact_mod_cast hi) ha.2)⟩, ?_⟩
   rw [coord, mul_div_cancel₀ _ hp.ne', add_sub_cancel_left]
 
-private theorem adjacent {n i j : ℕ} {t : ℝ} (h : i < j)
+theorem adjacent {n i j : ℕ} {t : ℝ} (h : i < j)
     (hi : t ∈ band n i) (hj : t ∈ band n j) :
     j = i + 1 ∧ coord n i t = 1 ∧ coord n j t = 0 := by
   have h₁ : coord n i t ≤ 1 := hi.2
@@ -1435,7 +1435,7 @@ private theorem adjacent {n i j : ℕ} {t : ℝ} (h : i < j)
   have he : (j : ℝ) = i + 1 := by linarith
   exact ⟨by exact_mod_cast he, by linarith, by linarith⟩
 
-private theorem join_bands (n : ℕ) (v : ℕ → ℝ → ℂ)
+theorem join_bands (n : ℕ) (v : ℕ → ℝ → ℂ)
     (matchAt : ∀ i < n, v i 1 = v (i+1) 0) :
     ∃ u : ℝ → ℂ, ∀ i ≤ n, ∀ t ∈ band n i, u t = v i (coord n i t) := by
   have order (i j : ℕ) (hj : j ≤ n) (t : ℝ) (hi' : t ∈ band n i) (hj' : t ∈ band n j)
@@ -1455,7 +1455,7 @@ private theorem join_bands (n : ℕ) (v : ℕ → ℝ → ℂ)
   choose u hu using per
   exact ⟨u, fun i hi t ht => hu t i hi ht⟩
 
-private theorem continuous_bands (n : ℕ) {u : ℝ → ℂ}
+theorem continuous_bands (n : ℕ) {u : ℝ → ℂ}
     (hc : ∀ i ≤ n, ContinuousOn u (band n i)) : ContinuousOn u (Icc 0 1) := by
   let J (i : Fin (n+1)) := band n i.val
   refine ContinuousOn.mono ((locallyFinite_of_finite J).continuousOn_iUnion
@@ -1464,7 +1464,7 @@ private theorem continuous_bands (n : ℕ) {u : ℝ → ℂ}
   obtain ⟨i, hi, hit⟩ := cover_bands n ht
   exact mem_iUnion.mpr ⟨⟨i, Nat.lt_succ_of_le hi⟩, hit⟩
 
-private theorem orientation_bands (n : ℕ) {u : ℝ → ℂ}
+theorem orientation_bands (n : ℕ) {u : ℝ → ℂ}
     (turn : ∀ i ≤ n, ∀ t ∈ band n i, ∀ w ∈ band n i, t < w → 0 < wedge (u t) (u w))
     (t : ℝ) :
     ∀ᶠ w in 𝓝 t, w ∈ Ioo (0 : ℝ) 1 →
@@ -1485,27 +1485,27 @@ private theorem orientation_bands (n : ℕ) {u : ℝ → ℂ}
   unfold wedge at *
   linarith
 
-private theorem first_coord (n : ℕ) : coord n 0 0 = 0 := by simp [coord]
+theorem first_coord (n : ℕ) : coord n 0 0 = 0 := by simp [coord]
 
-private theorem last_coord (n : ℕ) : coord n n 1 = 1 := by simp [coord]
+theorem last_coord (n : ℕ) : coord n n 1 = 1 := by simp [coord]
 
-private theorem next_coord (n i : ℕ) (t : ℝ) :
+theorem next_coord (n i : ℕ) (t : ℝ) :
     coord n i t = coord n (i+1) t + 1 := by
   simp only [coord, Nat.cast_add, Nat.cast_one]
   ring
 
-private theorem rotate (i : Fin 3) : i + 2 + 1 = i := by
+theorem rotate (i : Fin 3) : i + 2 + 1 = i := by
   revert i
   decide
 
-private theorem rotate' (i : Fin 3) : i + 1 + 2 = i := by
+theorem rotate' (i : Fin 3) : i + 1 + 2 = i := by
   revert i
   decide
 
 variable {a b : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal a b P l}
   {G : Plans R S} {x y : G.Index} {d e : Fin 3} {u : G.Point}
 
-private theorem seam {v w : G.Index} {k j : Fin 3} {z : G.Point}
+theorem seam {v w : G.Index} {k j : Fin 3} {z : G.Point}
     (hs : G.Simple) (hp : G.bankPairs) (m : G.Match v w k j) (hz : G.OpenSide v k z) :
     G.inside z ∧ ∀ T, z ∈ G.seams.part T → T = v ∨ T = w := by
   have ho : ¬ G.outside v k := fun he => G.outside_free he w j m
@@ -1515,23 +1515,23 @@ private theorem seam {v w : G.Index} {k j : Fin 3} {z : G.Point}
 
 variable (L : G.OrderLink x y d e u)
 
-private theorem index_inj (i : ℕ) (hi : i ≤ L.n) (j : ℕ) (hj : j ≤ L.n)
+theorem index_inj (i : ℕ) (hi : i ≤ L.n) (j : ℕ) (hj : j ≤ L.n)
     (he : (L.c i).1 = (L.c j).1) : i = j := by
   have h := L.corner i hi
   rw [he] at h
   exact L.inj i hi j hj (Prod.ext he (G.unique_corner _ (h.trans (L.corner j hj).symm)))
 
-private theorem origin (i : ℕ) (hi : i ≤ L.n) :
+theorem origin (i : ℕ) (hi : i ≤ L.n) :
     G.site (L.c i).1 (L.c i).2 = G.seams.pos u :=
   congrArg G.seams.pos (L.corner i hi)
 
-private theorem center_mem (i : ℕ) (hi : i ≤ L.n) :
+theorem center_mem (i : ℕ) (hi : i ≤ L.n) :
     u ∈ G.seams.part (L.c i).1 := by
   have hm := G.corner_mem (L.c i).1 (L.c i).2
   rwa [L.corner i hi] at hm
 
 /-- Common radius and concatenated direction field of the sectors. -/
-private structure Sweep where
+structure Sweep where
   sector : ∀ i, G.SingleSector (L.c i).1 (L.c i).2
   r : ℝ
   pos : 0 < r
@@ -1539,7 +1539,7 @@ private structure Sweep where
   v : ℝ → ℂ
   along : ∀ i ≤ L.n, ∀ t ∈ band L.n i, v t = (sector i).u (coord L.n i t)
 
-private theorem sweep : Nonempty (Sweep L) := by
+theorem sweep : Nonempty (Sweep L) := by
   let C (i : ℕ) := Classical.choice (G.single_sector (L.c i).1 (L.c i).2)
   have h : ∀ i < L.n, (C i).u 1 = (C (i+1)).u 0 := by
     intro i hi
@@ -1554,24 +1554,24 @@ variable {L}
 namespace Sweep
 variable (C : Sweep L)
 
-private theorem cont : ContinuousOn C.v (Icc 0 1) := by
+theorem cont : ContinuousOn C.v (Icc 0 1) := by
   apply continuous_bands L.n
   intro i hi
   exact ((C.sector i).cont.comp (coord_cont L.n i).continuousOn
     (show MapsTo (coord L.n i) (band L.n i) (Icc 0 1) from fun _ ht => ht)).congr (C.along i hi)
 
-private theorem unit (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : ‖C.v t‖ = 1 := by
+theorem unit (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : ‖C.v t‖ = 1 := by
   obtain ⟨i, hi, hit⟩ := cover_bands L.n ht
   rw [C.along i hi t hit]
   exact (C.sector i).unit _ hit
 
-private theorem turn (i : ℕ) (hi : i ≤ L.n) (t : ℝ) (ht : t ∈ band L.n i)
+theorem turn (i : ℕ) (hi : i ≤ L.n) (t : ℝ) (ht : t ∈ band L.n i)
     (w : ℝ) (hw : w ∈ band L.n i) (lt : t < w) : 0 < wedge (C.v t) (C.v w) := by
   rw [C.along i hi t ht, C.along i hi w hw]
   exact (C.sector i).turn _ ht _ hw (coord_lt _ _ lt)
 
 /-- A point on one arc, together with the possible types of that point. -/
-private theorem arc {s t : ℝ} (hs : s ∈ Ioc 0 C.r) (i : ℕ) (hi : i ≤ L.n)
+theorem arc {s t : ℝ} (hs : s ∈ Ioc 0 C.r) (i : ℕ) (hi : i ≤ L.n)
     (ht : t ∈ band L.n i) :
     ∃ z ∈ G.seams.part (L.c i).1, G.seams.pos z = G.seams.pos u + s • C.v t ∧
       (coord L.n i t = 0 → G.OpenSide (L.c i).1 (L.c i).2 z) ∧
@@ -1598,13 +1598,13 @@ private theorem arc {s t : ℝ} (hs : s ∈ Ioc 0 C.r) (i : ℕ) (hi : i ≤ L.n
 
 /-- The tile memberships of a positive-radius point remember its
 angular parameter up to exactly the overlaps of consecutive bands. -/
-private structure Spec (s t : ℝ) (z : G.Point) : Prop where
+structure Spec (s t : ℝ) (z : G.Point) : Prop where
   pos : G.seams.pos z = G.seams.pos u + s • C.v t
   mem : ∀ i ≤ L.n, t ∈ band L.n i → z ∈ G.seams.part (L.c i).1
   loc : ∀ T, z ∈ G.seams.part T → ∃ j ≤ L.n, t ∈ band L.n j ∧ T = (L.c j).1
   inner : t ∈ Ioo (0 : ℝ) 1 → G.inside z
 
-private theorem point (hs : G.Simple) (hp : G.bankPairs) (hx : G.outside x d)
+theorem point (hs : G.Simple) (hp : G.bankPairs) (hx : G.outside x d)
     (hy : G.outside y e) {s t : ℝ} (hr : s ∈ Ioc 0 C.r) (ht : t ∈ Icc (0 : ℝ) 1) :
     ∃ z, C.Spec s t z := by
   obtain ⟨i, hi, hit⟩ := cover_bands L.n ht
@@ -1667,12 +1667,12 @@ private theorem point (hs : G.Simple) (hp : G.bankPairs) (hx : G.outside x d)
   obtain ⟨hin, hT⟩ := G.strict_inside hm (hh ⟨h₀, h₁⟩)
   exact ⟨he, together, one hT, fun _ => hin⟩
 
-private structure Lift where
+structure Lift where
   f : ℝ → ℝ → G.Point
   center : ∀ t, f 0 t = u
   spec : ∀ s ∈ Ioc 0 C.r, ∀ t ∈ Icc (0 : ℝ) 1, C.Spec s t (f s t)
 
-private theorem lift (hs : G.Simple) (hp : G.bankPairs) (hx : G.outside x d)
+theorem lift (hs : G.Simple) (hp : G.bankPairs) (hx : G.outside x d)
     (hy : G.outside y e) : Nonempty C.Lift := by
   let f (s t : ℝ) := if h : s ∈ Ioc 0 C.r ∧ t ∈ Icc (0 : ℝ) 1 then
     (C.point hs hp hx hy h.1 h.2).choose else u
@@ -1685,7 +1685,7 @@ variable {C}
 namespace Lift
 variable (F : C.Lift)
 
-private theorem first {s : ℝ} (hs : s ∈ Ioc 0 C.r) : G.OpenSide x d (F.f s 0) := by
+theorem first {s : ℝ} (hs : s ∈ Ioc 0 C.r) : G.OpenSide x d (F.f s 0) := by
   have ht : (0 : ℝ) ∈ band L.n 0 := by
     change coord L.n 0 0 ∈ Icc (0 : ℝ) 1
     rw [first_coord]
@@ -1697,7 +1697,7 @@ private theorem first {s : ℝ} (hs : s ∈ Ioc 0 C.r) : G.OpenSide x d (F.f s 0
   rw [L.first, ← eq] at hz
   exact hz
 
-private theorem last {s : ℝ} (hs : s ∈ Ioc 0 C.r) : G.OpenSide y e (F.f s 1) := by
+theorem last {s : ℝ} (hs : s ∈ Ioc 0 C.r) : G.OpenSide y e (F.f s 1) := by
   have ht : (1 : ℝ) ∈ band L.n L.n := by
     change coord L.n L.n 1 ∈ Icc (0 : ℝ) 1
     rw [last_coord]
@@ -1710,14 +1710,14 @@ private theorem last {s : ℝ} (hs : s ∈ Ioc 0 C.r) : G.OpenSide y e (F.f s 1)
   change G.OpenSide y (e+1+2) (F.f s 1) at hz
   rwa [rotate'] at hz
 
-private theorem mem_iff {s t : ℝ} (hs : s ∈ Ioc 0 C.r) (ht : t ∈ Icc (0 : ℝ) 1)
+theorem mem_iff {s t : ℝ} (hs : s ∈ Ioc 0 C.r) (ht : t ∈ Icc (0 : ℝ) 1)
     (i : ℕ) (hi : i ≤ L.n) : F.f s t ∈ G.seams.part (L.c i).1 ↔ t ∈ band L.n i := by
   have h := F.spec s hs t ht
   refine ⟨fun hm => ?_, h.mem i hi⟩
   obtain ⟨j, hj, hjt, he⟩ := h.loc _ hm
   rwa [L.index_inj i hi j hj he]
 
-private theorem closed (s : ℝ) (hs : s ∈ Ioc 0 C.r) (T : Set G.Point)
+theorem closed (s : ℝ) (hs : s ∈ Ioc 0 C.r) (T : Set G.Point)
     (hT : T ∈ G.sheets.tiles) : IsClosed {t | t ∈ Icc (0 : ℝ) 1 ∧ F.f s t ∈ T} := by
   obtain ⟨w, rfl⟩ := hT
   by_cases hw : ∃ i ≤ L.n, w = (L.c i).1
@@ -1736,7 +1736,7 @@ private theorem closed (s : ℝ) (hs : s ∈ Ioc 0 C.r) (T : Set G.Point)
     rw [he]
     exact isClosed_empty
 
-private theorem simple (s : ℝ) (hs : s ∈ Ioc 0 C.r) : InjOn (F.f s) (Icc 0 1) := by
+theorem simple (s : ℝ) (hs : s ∈ Ioc 0 C.r) : InjOn (F.f s) (Icc 0 1) := by
   intro t ht w hw he
   obtain ⟨i, hi, hit⟩ := cover_bands L.n ht
   have hiw : w ∈ band L.n i := by
@@ -1755,7 +1755,7 @@ private theorem simple (s : ℝ) (hs : s ∈ Ioc 0 C.r) : InjOn (F.f s) (Icc 0 1
     rw [eq, zero] at hh
     exact (lt_irrefl _ hh).elim
 
-private theorem covers (hx : G.outside x d) (hy : G.outside y e) :
+theorem covers (hx : G.outside x d) (hy : G.outside y e) :
     G.sheets.Supported u {z | G.inside z → ∃ s ∈ Ioc 0 C.r, ∃ t ∈ Ioo (0 : ℝ) 1,
       F.f s t = z} := by
   refine ⟨C.r, C.pos, ?_⟩
@@ -1848,18 +1848,18 @@ variable {a b : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal a 
 variable (G : Plans R S)
 variable {i j : Fin (R.n + 1)} {k m : ℕ} {u : G.Point} {x y : G.Index} {d e : Fin 3}
 
-private theorem turn (d : Fin 3) : d+2+1 = d := by
+theorem turn (d : Fin 3) : d+2+1 = d := by
   revert d
   decide
 
-private theorem first_pos (i : Fin (R.n+1)) :
+theorem first_pos (i : Fin (R.n+1)) :
     (G i).pos (G i).C.inner.length = R.p i := by
   have he := (G i).C.stop
   rw [List.getLast?_eq_getElem?, List.length_cons, Nat.add_sub_cancel] at he
   have h := (G i).slots.2.2 _ _ he
   rwa [Nat.add_sub_cancel] at h
 
-private theorem bank_leaf (h : G.bankSlot i k) (hm : (G i).pos k ∈ insert a P) :
+theorem bank_leaf (h : G.bankSlot i k) (hm : (G i).pos k ∈ insert a P) :
     k = (G i).last ∨ k = (G i).C.inner.length := by
   rcases h with he|hl
   · exact .inl he
@@ -1875,7 +1875,7 @@ private theorem bank_leaf (h : G.bankSlot i k) (hm : (G i).pos k ∈ insert a P)
   rw [eq] at hm
   exact ((G i).C.junctions _ mem hm).elim
 
-private theorem next_inj {i j : Fin (R.n+1)}
+theorem next_inj {i j : Fin (R.n+1)}
     (he : R.p (Network.nextMark R.n i) = R.p (Network.nextMark R.n j)) (ha : a ∉ P) :
     i = j := by
   have bound (x : Fin (R.n+1)) : Network.nextMark R.n x ≤ R.n := by
@@ -1888,7 +1888,7 @@ private theorem next_inj {i j : Fin (R.n+1)}
 
 /-- A corner at a boundary mark lies in one of the gaps containing
 its incoming and outgoing perimeter darts. -/
-private theorem corner_gaps (ha : a ∉ P) (reg : G.Regular)
+theorem corner_gaps (ha : a ∉ P) (reg : G.Regular)
     (hx : G.outside x d) (hy : G.outside y e)
     (hxu : G.corner x d = u) (hyu : G.corner y (e+1) = u)
     (v : G.Index) (w : Fin 3) (hz : G.corner v w = u) :
@@ -1927,22 +1927,22 @@ private theorem corner_gaps (ha : a ∉ P) (reg : G.Regular)
     exact .inl (Fin.ext (R.sites_distinct ha ⟨Nat.zero_le _,Nat.le_of_lt_succ v.1.isLt⟩
       ⟨Nat.zero_le _,Nat.le_of_lt_succ x.1.isLt⟩ eq))
 
-private theorem slot_corner (L : G.SlotOrder i k) (s : G.Slot i k u) (t : ℕ) (ht : t ≤ L.n) :
+theorem slot_corner (L : G.SlotOrder i k) (s : G.Slot i k u) (t : ℕ) (ht : t ≤ L.n) :
     G.corner (L.c t).1 (L.c t).2 = u :=
   G.slot_agree ⟨_,_,L.gap t ht,L.slot t ht,rfl⟩ s
 
-private theorem slot_cover (L : G.SlotOrder i k) (reg : G.Regular) (s : G.Slot i k u)
+theorem slot_cover (L : G.SlotOrder i k) (reg : G.Regular) (s : G.Slot i k u)
     (hi : x.1 = i) (hx : G.corner x d = u) : ∃ t ≤ L.n, L.c t = (x,d) :=
   L.cover x d hi (reg.unique ⟨x,d,hi,rfl,hx⟩ s)
 
-private theorem slot_first (L : G.SlotOrder i k) (hi : x.1 = i) (hd : G.slot x d = k)
+theorem slot_first (L : G.SlotOrder i k) (hi : x.1 = i) (hd : G.slot x d = k)
     (hx : Gap.Border 0 (G x.1).last (G.slot x d) (G.slot x (d+1))) : L.c 0 = (x,d) := by
   have hg := L.gap 0 (Nat.zero_le _)
   have hs := L.slot 0 (Nat.zero_le _)
   exact G.first_dart (d := (L.c 0).2) (e := d) (hg.trans hi.symm) (hs.trans hd.symm)
     (by rw [hg,hs]; exact L.first) hx
 
-private theorem slot_last (L : G.SlotOrder i k) (hi : y.1 = i) (he : G.slot y (e+1) = k)
+theorem slot_last (L : G.SlotOrder i k) (hi : y.1 = i) (he : G.slot y (e+1) = k)
     (hy : Gap.Border 0 (G y.1).last (G.slot y e) (G.slot y (e+1))) : L.c L.n = (y,e+1) := by
   have hg := L.gap L.n le_rfl
   have hs := L.slot L.n le_rfl
@@ -1953,7 +1953,7 @@ private theorem slot_last (L : G.SlotOrder i k) (hi : y.1 = i) (he : G.slot y (e
 
 /-- The last incoming ray of the first fan is paired to the first
 outgoing ray of the second fan. The matching is at the level of darts. -/
-private theorem bridge (reg : G.Regular) (hp : G.bankPairs)
+theorem bridge (reg : G.Regular) (hp : G.bankPairs)
     (L : G.SlotOrder i k) (M : G.SlotOrder j m) (hk : k ≤ (G i).C.inner.length)
     (s : G.Slot i k u) (t : G.Slot j m u)
     (cover : ∀ v w, G.corner v w = u → v.1 = i ∨ v.1 = j) :
@@ -1982,7 +1982,7 @@ private theorem bridge (reg : G.Regular) (hp : G.bankPairs)
   rw [G.slot_first M hj hs' border]
   exact hm
 
-private theorem two_fans (reg : G.Regular)
+theorem two_fans (reg : G.Regular)
     (L : G.SlotOrder i k) (M : G.SlotOrder j m) (hne : i ≠ j)
     (s : G.Slot i k u) (t : G.Slot j m u)
     (cover : ∀ v w, G.corner v w = u → v.1 = i ∨ v.1 = j)
@@ -2079,7 +2079,7 @@ open Gap
 variable {A B : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal A B P l}
   (G : Plans R S) {f : ℕ → List ℂ}
 
-private structure RowFan (u : G.Point) (i : ℕ) (a b c : ℂ) : Prop where
+structure RowFan (u : G.Point) (i : ℕ) (a b c : ℂ) : Prop where
   covers : ∀ z, ClosedAngle a b c z →
     ∃ (x : G.Index) (d : Fin 3), G.corner x d = u ∧ G.closedCone x d z
   strict : ∀ (x : G.Index) (d : Fin 3), x.1.val = i → G.corner x d = u →
@@ -2090,7 +2090,7 @@ private structure RowFan (u : G.Point) (i : ℕ) (a b c : ℂ) : Prop where
 
 /-- In the same row use the triangulated sector. In different rows the
 shared bounding ray separates the two open sectors. -/
-private theorem combine_fans {u : G.Point} {i k j : ℕ} {a b c d : ℂ}
+theorem combine_fans {u : G.Point} {i k j : ℕ} {a b c d : ℂ}
     (ha : a ≠ b) (hc : c ≠ b) (hd : d ≠ b)
     (bal : ray b a + ray b c + ray b d = 0)
     (left : G.RowFan u i c b a) (middle : G.RowFan u k d b c)
@@ -2124,7 +2124,7 @@ private theorem combine_fans {u : G.Point} {i k j : ℕ} {a b c d : ℂ}
 
 /-- Only bank occurrences are used in this comparison. In particular
 the conclusion need not hold for arbitrary marked copies of a leaf. -/
-private theorem same_visit (reg : G.Regular) {i j : ℕ} {u v : G.Point}
+theorem same_visit (reg : G.Regular) {i j : ℕ} {u v : G.Point}
     (hu : G.Visit i u) (hv : G.Visit j v) (he : G.seams.pos u = G.seams.pos v) :
     u = v := by
   obtain ⟨_, _, _, hb, hs⟩ := hu
@@ -2133,7 +2133,7 @@ private theorem same_visit (reg : G.Regular) {i j : ℕ} {u v : G.Point}
 
 /-- Convert a recorded turn into the sector at a prescribed bank point.
 Regularity identifies the occurrence in this row with that point. -/
-private theorem row_fan (hf : G.Follows f) (reg : G.Regular)
+theorem row_fan (hf : G.Follows f) (reg : G.Regular)
     {u : G.Point} {m i : ℕ} {a b c : ℂ}
     (visit : G.Visit m u) (pos : G.seams.pos u = b)
     (hi : i ≤ R.n) (turn : [a,b,c] <:+: f i) : G.RowFan u i a b c := by
@@ -2243,7 +2243,7 @@ theorem registered_turn (i : Fin (R.n+1)) (k : ℕ) (hk : k < (G i).C.inner.leng
   change row.drop k = _
   rw [step prev, step (entry k hk.le), step (entry (k+1) hk)]
 
-private theorem support_at_slot (reg : G.Regular) {i : Fin (R.n+1)} {k : ℕ} {u : G.Point}
+theorem support_at_slot (reg : G.Regular) {i : Fin (R.n+1)} {k : ℕ} {u : G.Point}
     (hu : G.Slot i k u) (hk : k < (G i).C.inner.length) {y : G.Index}
     (he : y.1 = i) (hy : u ∈ G.seams.part y) {z : ℂ} (hz : z ∈ G.triangle y) :
     ClosedAngle ((G i).pos (if k = 0 then (G i).last else k-1))
@@ -2483,7 +2483,7 @@ open scoped Classical
 variable {a b : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal a b P l}
 variable (G : Plans R S) {f : ℕ → List ℂ}
 
-private theorem side_interval (hs : G.Simple) (hp : G.bankPairs)
+theorem side_interval (hs : G.Simple) (hp : G.bankPairs)
     {x : G.Index} {d : Fin 3} (ho : ¬ G.outside x d) :
     G.sheets.Interval (I := G.inside) {z | G.ClosedSide x d z.val} := by
   refine ⟨⟨G.seams.part x,mem_range_self x,fun _ h => h.1⟩,?_,?_⟩
@@ -2515,7 +2515,7 @@ theorem shared (T : RootTrace R S f) (hf : G.Follows f) (reg : G.Regular)
   exact G.side_interval (G.simple_of_trace T hf) (G.pairs_of_trace T hf)
     (fun ho => G.outside_free ho y e m)
 
-private theorem param {c d z : ℂ} (h : c ≠ d) (hz : z ∈ segment ℝ c d) :
+theorem param {c d z : ℂ} (h : c ≠ d) (hz : z ∈ segment ℝ c d) :
     ∃ t : ℝ, 0 ≤ t ∧ t ≤ dist c d ∧ z = c + t • ray c d := by
   rw [segment_eq_image'] at hz
   obtain ⟨s,⟨hs,hs'⟩,rfl⟩ := hz

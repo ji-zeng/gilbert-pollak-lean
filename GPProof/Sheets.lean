@@ -178,12 +178,12 @@ variable {D : Type} [MetricSpace D] (A : Atlas D) {x : D} {F G : Set D}
     ∀ v : ℂ, ‖v‖ = 1 → (∀ t ∈ Icc 0 r, A.dev (f t) = A.dev (f 0) + t • v) →
       dist (f r) (f 0) = r)
 
-private theorem developed_length {s t : ℝ} (hs : s ∈ Ioc 0 C.r) (ht : t ∈ Ioo (0 : ℝ) 1) :
+theorem developed_length {s t : ℝ} (hs : s ∈ Ioc 0 C.r) (ht : t ∈ Ioo (0 : ℝ) 1) :
     dist (A.dev (C.f s t)) (A.dev x) = s := by
   rw [C.dev _ ⟨hs.1.le, hs.2⟩ _ (Ioo_subset_Icc_self ht), dist_eq_norm,
     add_sub_cancel_left, norm_smul, Real.norm_eq_abs, C.unit _ ht, mul_one, abs_of_pos hs.1]
 
-private theorem arc_wedge {s t w : ℝ} (hs : s ∈ Ioc 0 C.r)
+theorem arc_wedge {s t w : ℝ} (hs : s ∈ Ioc 0 C.r)
     (ht : t ∈ Ioo (0 : ℝ) 1) (hw : w ∈ Ioo (0 : ℝ) 1) :
     wedge (A.dev (C.f s t) - A.dev x) (A.dev (C.f s w) - A.dev x) =
       s ^ 2 * wedge (C.u t) (C.u w) := by
@@ -194,7 +194,7 @@ private theorem arc_wedge {s t w : ℝ} (hs : s ∈ Ioc 0 C.r)
   ring
 
 include hray in
-private theorem ray_length {s t : ℝ} (hs : s ∈ Ioc 0 C.r) (ht : t ∈ Ioo (0 : ℝ) 1) :
+theorem ray_length {s t : ℝ} (hs : s ∈ Ioc 0 C.r) (ht : t ∈ Ioo (0 : ℝ) 1) :
     dist (C.f s t) x = s := by
   have ht' := Ioo_subset_Icc_self ht
   have hc := (C.ray t ht').mono (show Icc 0 s ⊆ Icc 0 C.r from
@@ -464,25 +464,25 @@ open Set Metric
 namespace Sheet
 variable {D : Type} [TopologicalSpace D] (p : D → ℂ)
 
-private def bounds (x y : D) : Set ℝ :=
+def bounds (x y : D) : Set ℝ :=
   {r | ∃ S : Set D, IsPreconnected S ∧ x ∈ S ∧ y ∈ S ∧
     ∀ a ∈ S, ∀ b ∈ S, dist (p a) (p b) ≤ r}
 
-private def width (x y : D) : ℝ := sInf (bounds p x y)
+def width (x y : D) : ℝ := sInf (bounds p x y)
 
-private theorem bounded_below (x y : D) : BddBelow (bounds p x y) := by
+theorem bounded_below (x y : D) : BddBelow (bounds p x y) := by
   refine ⟨dist (p x) (p y), ?_⟩
   rintro r ⟨S, _, hx, hy, h⟩
   exact h x hx y hy
 
-private theorem reverse_width (x y : D) : width p x y = width p y x := by
+theorem reverse_width (x y : D) : width p x y = width p y x := by
   have he : bounds p x y = bounds p y x := by
     ext r
     constructor <;> rintro ⟨S, hp, hx, hy, hb⟩ <;> exact ⟨S, hp, hy, hx, hb⟩
   unfold width
   rw [he]
 
-private theorem combine {x y z : D} {r s : ℝ}
+theorem combine {x y z : D} {r s : ℝ}
     (hr : r ∈ bounds p x y) (hs : s ∈ bounds p y z) : r + s ∈ bounds p x z := by
   obtain ⟨S, hc, hx, hy, hS⟩ := hr
   obtain ⟨T, hd, hy', hz, hT⟩ := hs
@@ -496,7 +496,7 @@ private theorem combine {x y z : D} {r s : ℝ}
     exact (dist_triangle _ (p y) _).trans (add_le_add (hS b hb y hy) (hT y hy' a ha))
   · exact (hT a ha b hb).trans (le_add_of_nonneg_left hr₀)
 
-private theorem segment_control {z w a b : ℂ}
+theorem segment_control {z w a b : ℂ}
     (ha : a ∈ segment ℝ z w) (hb : b ∈ segment ℝ z w) :
     dist a b ≤ dist z w := by
   let r := dist z w
@@ -510,7 +510,7 @@ private theorem segment_control {z w a b : ℂ}
   have hw : w ∈ closedBall b r := mem_closedBall.mpr ((dist_comm _ _).trans_le h₂)
   exact mem_closedBall.mp ((convex_closedBall b r).segment_subset hz hw ha)
 
-private theorem upper {x y : D} {S : Set D} (hc : IsPreconnected S)
+theorem upper {x y : D} {S : Set D} (hc : IsPreconnected S)
     (hx : x ∈ S) (hy : y ∈ S) (hseg : ∀ a ∈ S, p a ∈ segment ℝ (p x) (p y)) :
     width p x y ≤ dist (p x) (p y) := by
   apply csInf_le (bounded_below p x y)
@@ -518,7 +518,7 @@ private theorem upper {x y : D} {S : Set D} (hc : IsPreconnected S)
 
 /-- In a compact tile the development is a closed embedding. The
 inverse image in the tile of the straight segment is preconnected. -/
-private theorem tile_upper (hp : Continuous p) {T : Set D} (ht : IsCompact T)
+theorem tile_upper (hp : Continuous p) {T : Set D} (ht : IsCompact T)
     (hi : InjOn p T) (hv : Convex ℝ (p '' T)) {x y : D} (hx : x ∈ T) (hy : y ∈ T) :
     width p x y ≤ dist (p x) (p y) := by
   let _ : CompactSpace T := isCompact_iff_compactSpace.mp ht
@@ -540,18 +540,18 @@ private theorem tile_upper (hp : Continuous p) {T : Set D} (ht : IsCompact T)
 
 variable [CompactSpace D] [ConnectedSpace D]
 
-private theorem available (hp : Continuous p) (x y : D) : (bounds p x y).Nonempty := by
+theorem available (hp : Continuous p) (x y : D) : (bounds p x y).Nonempty := by
   have hb := (isCompact_univ.image hp).isBounded
   refine ⟨Metric.diam (p '' univ), univ, isPreconnected_univ, mem_univ _, mem_univ _, ?_⟩
   intro a ha b hb'
   exact dist_le_diam_of_mem hb (mem_image_of_mem p ha) (mem_image_of_mem p hb')
 
-private theorem lower (hp : Continuous p) (x y : D) : dist (p x) (p y) ≤ width p x y := by
+theorem lower (hp : Continuous p) (x y : D) : dist (p x) (p y) ≤ width p x y := by
   apply le_csInf (available p hp x y)
   rintro r ⟨S, _, hx, hy, h⟩
   exact h x hx y hy
 
-private theorem width_self (hp : Continuous p) (x : D) : width p x x = 0 := by
+theorem width_self (hp : Continuous p) (x : D) : width p x x = 0 := by
   apply le_antisymm
   · apply csInf_le (bounded_below p x x)
     refine ⟨{x}, isPreconnected_singleton, rfl, rfl, ?_⟩
@@ -559,7 +559,7 @@ private theorem width_self (hp : Continuous p) (x : D) : width p x x = 0 := by
     exact (dist_self _).le
   · exact dist_nonneg.trans (lower p hp x x)
 
-private theorem triangle (hp : Continuous p) (x y z : D) :
+theorem triangle (hp : Continuous p) (x y z : D) :
     width p x z ≤ width p x y + width p y z := by
   rw [← sub_le_iff_le_add]
   apply le_csInf (available p hp x y)
@@ -570,7 +570,7 @@ private theorem triangle (hp : Continuous p) (x y z : D) :
   rw [sub_le_iff_le_add']
   exact csInf_le (bounded_below p x z) (combine p hr hs)
 
-private theorem straight (hp : Continuous p) (I : Set ℂ) (hc : Convex ℝ I)
+theorem straight (hp : Continuous p) (I : Set ℂ) (hc : Convex ℝ I)
     (f : ℂ → D) (hf : ContinuousOn f I) (he : ∀ z ∈ I, p (f z) = z)
     (z : ℂ) (hz : z ∈ I) (w : ℂ) (hw : w ∈ I) : width p (f z) (f w) = dist z w := by
   have hs := hc.segment_subset hz hw
@@ -588,7 +588,7 @@ variable [T2Space D]
 omit [CompactSpace D] [ConnectedSpace D] in
 /-- Every point has a compact neighborhood in which each point shares
 at least one tile with the center. The other tiles have closed union. -/
-private theorem tile_star (F : Set (Set D)) (hf : F.Finite)
+theorem tile_star (F : Set (Set D)) (hf : F.Finite)
     (covers : ∀ x, ∃ T ∈ F, x ∈ T) (hc : ∀ T ∈ F, IsCompact T) (x : D) :
     ∃ C : Set D, IsCompact C ∧ x ∈ interior C ∧
       ∀ y ∈ C, ∃ T ∈ F, x ∈ T ∧ y ∈ T := by
@@ -615,7 +615,7 @@ private theorem tile_star (F : Set (Set D)) (hf : F.Finite)
 /-- Small developed diameter forces the entire joining set to remain
 in a prescribed neighborhood. Conversely, points near the center can
 be joined to it by a segment in one of the incident tiles. -/
-private theorem topology (hp : Continuous p) (F : Set (Set D)) (hf : F.Finite)
+theorem topology (hp : Continuous p) (F : Set (Set D)) (hf : F.Finite)
     (covers : ∀ x, ∃ T ∈ F, x ∈ T)
     (tiles : ∀ T ∈ F, IsCompact T ∧ InjOn p T ∧ Convex ℝ (p '' T)) (s : Set D) :
     IsOpen s ↔ ∀ x ∈ s, ∃ ε > 0, ∀ y, width p x y < ε → y ∈ s := by
@@ -761,7 +761,7 @@ inductive Shell {X : Type} [TopologicalSpace X] (p : X → ℂ) : Set X → Prop
 namespace Shell
 variable {X : Type} [TopologicalSpace X] {p : X → ℂ} {U V : Set X}
 
-private def chart (emb : Topology.IsEmbedding (fun x : U => p x)) : U ≃ₜ (p '' U) :=
+def chart (emb : Topology.IsEmbedding (fun x : U => p x)) : U ≃ₜ (p '' U) :=
   emb.toHomeomorph.trans (Homeomorph.setCongr (by
     ext z
     constructor
@@ -785,7 +785,7 @@ theorem connected (h : Shell p U) : IsConnected U := by
 
 /-- Pull a lift on the convex planar image back to the tile. The
 extension outside the tile has no continuity requirement. -/
-private theorem tile_lift (cv : Convex ℝ (p '' U))
+theorem tile_lift (cv : Convex ℝ (p '' U))
     (emb : Topology.IsEmbedding (fun x : U => p x)) (ne : U.Nonempty)
     (f : X → AddCircle (1 : ℝ)) (hf : ContinuousOn f U) :
     ∃ g : X → ℝ, ContinuousOn g U ∧ ∀ x ∈ U, (g x : AddCircle (1 : ℝ)) = f x := by
@@ -810,7 +810,7 @@ private theorem tile_lift (cv : Convex ℝ (p '' U))
 /-- Shift the lift on the second closed piece by the difference of the
 two lifts at a point of the overlap. Its class modulo one is unchanged.
 Uniqueness for coverings gives equality throughout the overlap. -/
-private theorem glue (hu : IsClosed U) (hv : IsClosed V) (meet : IsConnected (U ∩ V))
+theorem glue (hu : IsClosed U) (hv : IsClosed V) (meet : IsConnected (U ∩ V))
     {f : X → AddCircle (1 : ℝ)} {g h : X → ℝ}
     (hg : ContinuousOn g U) (hh : ContinuousOn h V)
     (eg : ∀ x ∈ U, (g x : AddCircle (1 : ℝ)) = f x)
@@ -883,7 +883,7 @@ variable {a b c d z t : ℂ} {P : Finset ℂ} {S : Set ℂ} {L K : List ℂ}
 
 def ClosedAngle (a b c x : ℂ) : Prop := 0 ≤ area a b x ∧ 0 ≤ area b c x
 
-private theorem split_sector (turn : 0 < area a b c) (inside : InAngle a b c z) (x : ℂ) :
+theorem split_sector (turn : 0 < area a b c) (inside : InAngle a b c z) (x : ℂ) :
     ClosedAngle a b c x ↔ ClosedAngle a b z x ∨ ClosedAngle z b c x := by
   have det : area a b x * area b c z =
       area a b z * area b c x + area a b c * area z b x := by
@@ -1181,7 +1181,7 @@ theorem band_union (B : ℕ → Set X) {k : ℕ} (h : i ≤ k) (g : k ≤ j) :
     · exact ⟨q,hq,hq'.trans g,hx⟩
     · exact ⟨q,h.trans hq,hq',hx⟩
 
-private theorem disk_base (h : Disk D i j E) : E i j := by
+theorem disk_base (h : Disk D i j E) : E i j := by
   cases h with
   | side => exact ⟨rfl,rfl⟩
   | split => exact Or.inr (Or.inr ⟨rfl,rfl⟩)
@@ -1449,7 +1449,7 @@ open scoped Topology
 variable {D : Type} (B : Sheets D)
 
 @[instance_reducible]
-private def tileTopology : TopologicalSpace D where
+def tileTopology : TopologicalSpace D where
   IsOpen U := ∀ x ∈ U, B.Supported x U
   isOpen_univ := fun _ _ => ⟨1, zero_lt_one, fun _ _ _ => mem_univ _⟩
   isOpen_inter := by
@@ -1468,7 +1468,7 @@ private def tileTopology : TopologicalSpace D where
 /-- In every incident tile, the overlap with a fixed tile missing the
 center has closed image avoiding the developed center. Finiteness lets
 us avoid all those images at once. -/
-private theorem avoid_tile {T : Set D} (ht : T ∈ B.tiles)
+theorem avoid_tile {T : Set D} (ht : T ∈ B.tiles)
     (x : D) (hx : x ∈ Tᶜ) : B.Supported x Tᶜ := by
   let F := {U ∈ B.tiles | x ∈ U}
   let K := ⋃ U ∈ F, B.p '' (U ∩ T)
@@ -1485,7 +1485,7 @@ private theorem avoid_tile {T : Set D} (ht : T ∈ B.tiles)
 
 /-- The inverse on a single tile is continuous on the compact planar
 image, including at the tile boundary and at shared points. -/
-private theorem compact_tile [TopologicalSpace D]
+theorem compact_tile [TopologicalSpace D]
     (ho : ∀ U : Set D, IsOpen U → ∀ x ∈ U, B.Supported x U)
     (T : Set D) (ht : T ∈ B.tiles) : IsCompact T := by
   let K := B.p '' T
@@ -1595,7 +1595,7 @@ structure Window (B : Sheets D) (x : D) (K : Set ℂ) where
 namespace Window
 variable [t : TopologicalSpace D] {B : Sheets D} {x : D} {K : Set ℂ}
 
-private theorem incident_compact (h : B.Induced t) (x : D) :
+theorem incident_compact (h : B.Induced t) (x : D) :
     IsCompact {y | B.Near x y} := by
   let F := {T ∈ B.tiles | x ∈ T}
   have hf : F.Finite := B.fin.subset (fun _ hT => hT.1)
@@ -1691,7 +1691,7 @@ variable {D : Type} [t : TopologicalSpace D] {B : Sheets D}
 
 /-- Continuity of a lift into a compact tile follows by testing closed
 sets in that tile after developing them into the plane. -/
-private theorem continuous_tile (h : B.Induced t) {T : Set D} (hT : T ∈ B.tiles)
+theorem continuous_tile (h : B.Induced t) {T : Set D} (hT : T ∈ B.tiles)
     {S : Set ℝ} {f : ℝ → D} (hf : MapsTo f S T) (hg : ContinuousOn (B.p ∘ f) S) :
     ContinuousOn f S := by
   apply continuousOn_iff_isClosed.mpr
@@ -2198,7 +2198,7 @@ open scoped Classical
 variable {a b t : ℂ} {P : Finset ℂ} {L K : List ℂ} {S : Set ℂ}
   {p : ℕ → ℂ} {i j : ℕ} {F : List Face}
 
-private theorem stop_of_trail (h : Trail S P a b L t) : (b::L).getLast? = some t := by
+theorem stop_of_trail (h : Trail S P a b L t) : (b::L).getLast? = some t := by
   induction h with
   | last => rfl
   | step _ _ _ ih => simpa only [List.getLast?_cons_cons] using ih
@@ -2329,7 +2329,7 @@ def star (p : ℕ → ℂ) (k : ℕ) : List Face → List (ℂ × ℂ × ℂ)
       else if k = z then (p y,p z,p x) :: star p k F
       else star p k F
 
-private theorem before (h : Ears p i j F) {k : ℕ} (hk : k < i) : star p k F = [] := by
+theorem before (h : Ears p i j F) {k : ℕ} (hk : k < i) : star p k F = [] := by
   induction h with
   | @triangle i _ =>
     rw [star,ite_eq_right hk.ne,ite_eq_right (by omega),ite_eq_right (by omega)]

@@ -177,7 +177,7 @@ theorem endpoints : ∃ L K, f i = L ++ [b,a] ∧ f j = a::b::K := by
     obtain ⟨K, hK⟩ := hj
     exact ⟨L, K, by rw [fi, hL, List.append_assoc]; rfl, by rw [fj, hK]⟩
 
-private theorem structure_of_row :
+theorem structure_of_row :
     ∀ m, i ≤ m → m ≤ j → (f m).Nodup ∧ (∀ z ∈ f m, z ∈ S) ∧
       (a ∈ f m ↔ m = i ∨ m = j) := by
   induction T with
@@ -287,15 +287,15 @@ namespace PathAssembly
 variable {S U : Set ℂ} {P Q : Finset ℂ} {a b t o x y z : ℂ} {L K : List ℂ}
 
 /-- A trail together with the exclusion of marked points at its turns. -/
-private structure CheckedTrail (S : Set ℂ) (P : Finset ℂ) (a b : ℂ) (L : List ℂ) (t : ℂ) :
+structure CheckedTrail (S : Set ℂ) (P : Finset ℂ) (a b : ℂ) (L : List ℂ) (t : ℂ) :
     Prop where
   trail : Trail S P a b L t
   avoid : ∀ z ∈ (b::L).dropLast, z ∉ P
 
-private theorem single (e : Step S P a b) : CheckedTrail S P a b [] b :=
+theorem single (e : Step S P a b) : CheckedTrail S P a b [] b :=
   ⟨.last e, by simp⟩
 
-private theorem vertices (h : Trail S P a b L t) : ∀ z ∈ (b::L).dropLast, z ∈ S := by
+theorem vertices (h : Trail S P a b L t) : ∀ z ∈ (b::L).dropLast, z ∈ S := by
   induction h with
   | last => simp
   | @step a b c t L edge _ _ ih =>
@@ -305,20 +305,20 @@ private theorem vertices (h : Trail S P a b L t) : ∀ z ∈ (b::L).dropLast, z 
     · exact edge.sub (right_mem_segment ℝ _ _)
     · exact ih z hz
 
-private theorem ends (h : Trail S P a b L t) :
+theorem ends (h : Trail S P a b L t) :
     (b::L).dropLast ++ [t] = b::L := by
   induction h with
   | last => rfl
   | step _ _ _ ih => rw [List.dropLast_cons_cons, List.cons_append, ih]
 
-private theorem previous (h : Trail S P a b L t) (y : ℂ) :
+theorem previous (h : Trail S P a b L t) (y : ℂ) :
     (a::b::(L ++ [y])).dropLast.getLast? = some t := by
   change ((a::b::L) ++ [y]).dropLast.getLast? = some t
   rw [List.dropLast_append_cons]
   simp only [List.dropLast_singleton, List.append_nil, List.getLast?_cons_cons]
   exact List.getLast?_eq_some_iff.mpr ⟨_, (ends h).symm⟩
 
-private theorem last_step (h : Trail S P a b L t)
+theorem last_step (h : Trail S P a b L t)
     (prev : (a::b::L).dropLast.getLast? = some z) : Step S P z t := by
   induction h with
   | @last a b edge =>
@@ -329,7 +329,7 @@ private theorem last_step (h : Trail S P a b L t)
     simpa only [List.dropLast_cons_cons, List.getLast?_cons_cons] using prev
 
 /-- Only the common endpoint becomes a new internal vertex. -/
-private theorem CheckedTrail.join (h : CheckedTrail S P a b L x) (g : CheckedTrail S P x y K t)
+theorem CheckedTrail.join (h : CheckedTrail S P a b L x) (g : CheckedTrail S P x y K t)
     (hx : x ∉ P) (prev : (a::b::L).dropLast.getLast? = some z)
     (angle : 0 < area z x y ∧ Vacant S z x y) : CheckedTrail S P a b (L ++ y::K) t := by
   refine ⟨h.trail.concat g.trail ?_, ?_⟩
@@ -347,10 +347,10 @@ private theorem CheckedTrail.join (h : CheckedTrail S P a b L x) (g : CheckedTra
       · exact hx
     · exact g.avoid w hw
 
-private def Enlarges (S U : Set ℂ) (P Q : Finset ℂ) : Prop :=
+def Enlarges (S U : Set ℂ) (P Q : Finset ℂ) : Prop :=
   ∀ ⦃a b : ℂ⦄ ⦃L : List ℂ⦄ ⦃t : ℂ⦄, CheckedTrail S P a b L t → CheckedTrail U Q a b L t
 
-private theorem Enlarges.route {M : List ℂ} (h : Enlarges S U P Q)
+theorem Enlarges.route {M : List ℂ} (h : Enlarges S U P Q)
     (r : ∃ (x : ℂ) (L : List ℂ), M = a::x::L ∧ Trail S P a x L t ∧
       (∀ z ∈ (x::L).dropLast, z ∉ P) ∧ L ≠ []) :
     ∃ (x : ℂ) (L : List ℂ), M = a::x::L ∧ Trail U Q a x L t ∧
@@ -359,7 +359,7 @@ private theorem Enlarges.route {M : List ℂ} (h : Enlarges S U P Q)
   have f := h (CheckedTrail.mk tr avoid)
   exact ⟨b, L, he, f.trail, f.avoid, ne⟩
 
-private theorem enlarge (hu : IsClosed U) (meet : ∀ x ∈ S, x ∈ U → x = o)
+theorem enlarge (hu : IsClosed U) (meet : ∀ x ∈ S, x ∈ U → x = o)
     (term : ∀ x ∈ Q, x ∈ P ∨ x ∈ U) (endpt : o ∈ P) :
     Enlarges S (S ∪ U) P Q := by
   intro a b L t h
@@ -382,7 +382,7 @@ private theorem enlarge (hu : IsClosed U) (meet : ∀ x ∈ S, x ∈ U → x = o
 
 /-- Add the stem and the other child at once. This preserves even the
 two banks incident to the root of the child. -/
-private theorem grow_fork (P : Finset ℂ) (hu : IsClosed U)
+theorem grow_fork (P : Finset ℂ) (hu : IsClosed U)
     (leaves : ∀ x ∈ insert b Q, x ∈ U)
     (siblings : ∀ x ∈ S, x ∈ U → x = b)
     (stem : ∀ x ∈ segment ℝ a b, x ∈ S ∪ U → x = b) :
@@ -534,15 +534,15 @@ def BankBase (u : ℂ) (p : ℕ → ℂ) (X Y : ℕ → ℤ) (i j : ℕ) (E : Ed
 
 namespace Traces
 
-private theorem pair_cons (x y a b : ℂ) (K : List ℂ) :
+theorem pair_cons (x y a b : ℂ) (K : List ℂ) :
     [x,y] <:+: a :: b :: K ↔ (x = a ∧ y = b) ∨ [x,y] <:+: b :: K := by
   rw [List.infix_cons_iff]
   simp
 
-private theorem pair_single (x y b : ℂ) : ¬ [x,y] <:+: [b] := by
+theorem pair_single (x y b : ℂ) : ¬ [x,y] <:+: [b] := by
   simp [List.infix_cons_iff]
 
-private theorem pair_two (x y a b : ℂ) :
+theorem pair_two (x y a b : ℂ) :
     [x,y] <:+: [a,b] ↔ x = a ∧ y = b := by
   rw [pair_cons, or_iff_left (pair_single _ _ _)]
 
@@ -557,10 +557,10 @@ theorem pair_splice (x y b : ℂ) (L K : List ℂ) :
     rw [List.cons_append, List.cons_append, List.infix_cons_iff, hp, ih, ← or_assoc,
       ← List.infix_cons_iff]
 
-private def stem (i j : ℕ) (a b : ℂ) (m : ℕ) (x y : ℂ) : Prop :=
+def stem (i j : ℕ) (a b : ℂ) (m : ℕ) (x y : ℂ) : Prop :=
   (m = i ∧ x = b ∧ y = a) ∨ (m = j ∧ x = a ∧ y = b)
 
-private theorem tip_steps (fi : f i = [b,a]) (fj : f (i+1) = [a,b]) :
+theorem tip_steps (fi : f i = [b,a]) (fj : f (i+1) = [a,b]) :
     BankStep f i (i+1) = stem i (i+1) a b := by
   funext m x y
   apply propext
@@ -575,7 +575,7 @@ private theorem tip_steps (fi : f i = [b,a]) (fj : f (i+1) = [a,b]) :
     grind
   grind
 
-private theorem fork_steps (hik : i < k) (hkj : k < j)
+theorem fork_steps (hik : i < k) (hkj : k < j)
     (gi : ∃ li, g i = li ++ [b]) (hj : ∃ rj, h j = b :: rj)
     (hk : ∃ lk, h k = lk ++ [b]) (gk : ∃ rk, g k = b :: rk)
     (fi : f i = g i ++ [a]) (fj : f j = a :: h j) (fk : f k = h k ++ (g k).tail)
@@ -610,11 +610,11 @@ private theorem fork_steps (hik : i < k) (hkj : k < j)
     grind
   grind
 
-private abbrev Walks := ℕ → ℂ → ℂ → Prop
+abbrev Walks := ℕ → ℂ → ℂ → Prop
 
 /-- Simultaneous induction invariant. The row relation may temporarily
 describe just the stem, or the union of any two of the three pieces. -/
-private structure Incidence (u : ℂ) (p : ℕ → ℂ) (X Y : ℕ → ℤ)
+structure Incidence (u : ℂ) (p : ℕ → ℂ) (X Y : ℕ → ℤ)
     (A : Walks) (E : Edges) (S : Set ℂ) : Prop where
   inside : ∀ {m x y}, A m x y → x ≠ y ∧ segment ℝ x y ⊆ S
   unique : ∀ {m n x y}, A m x y → A n x y → m = n
@@ -624,7 +624,7 @@ private structure Incidence (u : ℂ) (p : ℕ → ℂ) (X Y : ℕ → ℤ)
       (∃ (F : Edges) (Q : Finset ℂ) (l : ℝ), Layout u p X Y r s F x y Q l) ∧
       ∀ {x' y'}, A r y' x' → A s x' y' → x' = x ∧ y' = y
 
-private theorem stem_incidence (T : Layout u p X Y i j E a b P l) :
+theorem stem_incidence (T : Layout u p X Y i j E a b P l) :
     Incidence u p X Y (stem i j a b) (fun r s => r = i ∧ s = j) (segment ℝ a b) := by
   have hab := T.full.ne
   have hij := T.disk.lt
@@ -648,13 +648,13 @@ private theorem stem_incidence (T : Layout u p X Y i j E a b P l) :
 
 variable {A B : Walks}
 
-private theorem Incidence.increasing (H : Incidence u p X Y A E S)
+theorem Incidence.increasing (H : Incidence u p X Y A E S)
     (he : E r s) : r < s := by
   obtain ⟨_, _, _, _, ⟨_, _, _, T⟩, _⟩ := H.dual he
   exact T.disk.lt
 
 /-- Two pieces meeting only at a vertex cannot share a directed edge. -/
-private theorem Incidence.separate (H : Incidence u p X Y A E S)
+theorem Incidence.separate (H : Incidence u p X Y A E S)
     (K : Incidence u p X Y B F U) (meet : ∀ z ∈ S, z ∈ U → z = b)
     (h₁ : A m x y) (h₂ : B n x y) : False := by
   obtain ⟨hne, hs⟩ := H.inside h₁
@@ -665,7 +665,7 @@ private theorem Incidence.separate (H : Incidence u p X Y A E S)
 
 /-- If r → s belongs to the first piece, opposite walks at r and s
 cannot use the second piece. This uses the order r < s. -/
-private theorem Incidence.restrict (H : Incidence u p X Y A E S)
+theorem Incidence.restrict (H : Incidence u p X Y A E S)
     (K : Incidence u p X Y B F U) (meet : ∀ z ∈ S, z ∈ U → z = b)
     (apart : ∀ r s, E r s → F r s → False)
     (he : E r s) (h₁ : A r y x ∨ B r y x) (h₂ : A s x y ∨ B s x y) :
@@ -682,7 +682,7 @@ private theorem Incidence.restrict (H : Incidence u p X Y A E S)
     · exact apart r s he h
     · exact (H.increasing he).asymm (K.increasing h)
 
-private theorem Incidence.merge (H : Incidence u p X Y A E S)
+theorem Incidence.merge (H : Incidence u p X Y A E S)
     (K : Incidence u p X Y B F U) (meet : ∀ z ∈ S, z ∈ U → z = b)
     (apart : ∀ r s, E r s → F r s → False) :
     Incidence u p X Y (fun m x y => A m x y ∨ B m x y) (fun r s => E r s ∨ F r s)
@@ -720,7 +720,7 @@ private theorem Incidence.merge (H : Incidence u p X Y A E S)
         (fun r s hf he => apart r s he hf) he h₁.symm h₂.symm
       exact huniq ha hb
 
-private theorem incidence (T : Traces u p X Y i j E a b P l S f) :
+theorem incidence (T : Traces u p X Y i j E a b P l S f) :
     Incidence u p X Y (BankStep f i j) E S := by
   induction T with
   | @tip i a b f hab leaf base fi fj =>
@@ -870,7 +870,7 @@ theorem Junction.mem_iff {T : Traces u p X Y i j E a b P l S f}
   · exact ht.subset (by simp)
   · exact hw.subset (by simp)
 
-private theorem Junction.enlarge {T : Traces u p X Y i j E a b P l S f}
+theorem Junction.enlarge {T : Traces u p X Y i j E a b P l S f}
     (J : T.Junction z s t w) {i' j' : ℕ}
     (H : Traces u p X Y i' j' F c d Q r U g)
     (lower : i' ≤ i) (upper : j ≤ j') (sub : ∀ x y, E x y → F x y)
@@ -891,12 +891,12 @@ private theorem Junction.enlarge {T : Traces u p X Y i j E a b P l S f}
     exact ⟨a', c', d', ha, hc, hd, hs.trans (grow _ J.lo (by omega)),
       ht.trans (grow _ (by omega) (by omega)), hw.trans (grow _ (by omega) J.hi), hrest⟩
 
-private theorem short_row {x y : ℂ} (h : [x,z,y] <:+: [a,b]) : False := by
+theorem short_row {x y : ℂ} (h : [x,z,y] <:+: [a,b]) : False := by
   have hl := h.length_le
   simp at hl
 
 /-- Splicing at b introduces at most one new centered triple. -/
-private theorem splice {x y : ℂ} (L R : List ℂ) (h : [x,z,y] <:+: L ++ b :: R) :
+theorem splice {x y : ℂ} (L R : List ℂ) (h : [x,z,y] <:+: L ++ b :: R) :
     z = b ∨ [x,z,y] <:+: L ++ [b] ∨ [x,z,y] <:+: b :: R := by
   induction L with
   | nil => exact Or.inr (Or.inr h)
@@ -922,17 +922,17 @@ private theorem splice {x y : ℂ} (L R : List ℂ) (h : [x,z,y] <:+: L ++ b :: 
       · exact Or.inr (Or.inl (List.infix_cons hl))
       · exact Or.inr (Or.inr hr)
 
-private theorem base_side {D : Weight} (h : Disk D i j E) : E i j := by
+theorem base_side {D : Weight} (h : Disk D i j E) : E i j := by
   cases h with
   | side => exact ⟨rfl, rfl⟩
   | split => exact Or.inr (Or.inr ⟨rfl, rfl⟩)
 
-private def merge (E F : Edges) (i j : ℕ) : Edges :=
+def merge (E F : Edges) (i j : ℕ) : Edges :=
   fun x y => E x y ∨ F x y ∨ (x = i ∧ y = j)
 
 /-- A three-cycle in the reciprocal disk lies in one child disk or is
 the triangle used to attach them. This uses only the ordered intervals. -/
-private theorem split_triangle {D : Weight} (L : Disk D i k E) (R : Disk D k j F)
+theorem split_triangle {D : Weight} (L : Disk D i k E) (R : Disk D k j F)
     (h₁ : merge E F i j s t) (h₂ : merge E F i j t w) (h₃ : merge E F i j s w) :
     (E s t ∧ E t w ∧ E s w) ∨ (F s t ∧ F t w ∧ F s w) ∨
       (s = i ∧ t = k ∧ w = j) := by
@@ -976,7 +976,7 @@ private theorem split_triangle {D : Weight} (L : Disk D i k E) (R : Disk D k j F
       · omega
     exact Or.inr (Or.inr ⟨h.1, le_antisymm htk hkt, h.2⟩)
 
-private theorem splice_rows {L R K : List ℂ} {x y : ℂ}
+theorem splice_rows {L R K : List ℂ} {x y : ℂ}
     (hl : ∃ L', L = L' ++ [b]) (hr : ∃ R', R = b :: R')
     (he : K = L ++ R.tail) (h : [x,z,y] <:+: K) :
     z = b ∨ [x,z,y] <:+: L ∨ [x,z,y] <:+: R := by
@@ -985,12 +985,12 @@ private theorem splice_rows {L R K : List ℂ} {x y : ℂ}
   rw [he, List.tail_cons, List.append_assoc] at h
   exact splice L' R' h
 
-private def Classifies (T : Traces u p X Y i j E a b P l S f) : Prop :=
+def Classifies (T : Traces u p X Y i j E a b P l S f) : Prop :=
   (∀ m, i ≤ m → m ≤ j → ∀ x z y : ℂ, [x,z,y] <:+: f m →
     ∃ s t w, T.Junction z s t w) ∧
   (∀ s t w, E s t → E t w → E s w → ∃ z, T.Junction z s t w)
 
-private theorem classify (T : Traces u p X Y i j E a b P l S f) (hu : ‖u‖ = 1) :
+theorem classify (T : Traces u p X Y i j E a b P l S f) (hu : ‖u‖ = 1) :
     Classifies T := by
   induction T with
   | @tip i a b f _ _ _ fi fj =>
@@ -1175,12 +1175,12 @@ variable {u a b z : ℂ} {p : ℕ → ℂ} {X Y : ℕ → ℤ}
   {i j : ℕ} {E : Edges} {P : Finset ℂ} {l : ℝ} {S : Set ℂ}
   {f : ℕ → List ℂ}
 
-private theorem turn_steps {x y : ℂ} {L : List ℂ} (h : [x,z,y] <:+: L) :
+theorem turn_steps {x y : ℂ} {L : List ℂ} (h : [x,z,y] <:+: L) :
     [x,z] <:+: L ∧ [z,y] <:+: L :=
   ⟨(show [x,z] <:+: [x,z,y] from ⟨[], [y], rfl⟩).trans h,
     (show [z,y] <:+: [x,z,y] from ⟨[x], [], rfl⟩).trans h⟩
 
-private theorem trail_visit {t : ℂ} {L : List ℂ} (path : Trail S P a b L t)
+theorem trail_visit {t : ℂ} {L : List ℂ} (path : Trail S P a b L t)
     (hz : z ∈ a :: b :: L) :
     (z = a ∨ z = t ∨ ∃ x y, [x,z,y] <:+: a :: b :: L) ∧
       ∃ w, [z,w] <:+: a :: b :: L ∨ [w,z] <:+: a :: b :: L := by
@@ -1200,7 +1200,7 @@ private theorem trail_visit {t : ℂ} {L : List ℂ} (path : Trail S P a b L t)
     · exact .inr (.inl he)
     · exact .inr (.inr ⟨x,y,List.infix_cons h⟩)
 
-private theorem leaf_visit (T : Traces u p X Y i j E a b P l S f) (hu : ‖u‖ = 1)
+theorem leaf_visit (T : Traces u p X Y i j E a b P l S f) (hu : ‖u‖ = 1)
     (leaf : ¬ ∃ s t w, T.Junction z s t w) {m : ℕ} (lo : i ≤ m) (hi : m ≤ j)
     (hm : z ∈ f m) :
     (z = a ∨ ∃ k, i < k ∧ k ≤ j ∧ p k = z ∧ (m = k ∨ m+1 = k)) ∧
@@ -1299,7 +1299,7 @@ open scoped Classical
 variable {a b : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal a b P l}
 variable (G : Plans R S)
 
-private theorem face_of_dart {k m : ℕ} {L : List Gap.Face}
+theorem face_of_dart {k m : ℕ} {L : List Gap.Face}
     (h : (k,m) ∈ Gap.darts L) :
     ∃ f ∈ L, (k,m) = (f.1,f.2.1) ∨ (k,m) = (f.2.1,f.2.2) ∨ (k,m) = (f.2.2,f.1) := by
   induction L with
@@ -1357,7 +1357,7 @@ theorem bank_slots (hb : G.bank x d) :
   · exact ⟨.inl h₁, .inr (by omega)⟩
   · exact ⟨.inr h₁.le, .inr (by omega)⟩
 
-private theorem slot_of_site (hs : G.Simple) (hi : x.1 = y.1)
+theorem slot_of_site (hs : G.Simple) (hi : x.1 = y.1)
     (hx : G.bankSlot x.1 (G.slot x d)) (hy : G.bankSlot y.1 (G.slot y e))
     (he : G.site x d = G.site y e) : G.slot x d = G.slot y e := by
   unfold site at he
@@ -1398,7 +1398,7 @@ theorem open_full (hs : G.Simple) (hp : G.bankPairs) {x : G.Index} {d : Fin 3} {
   obtain ⟨_, _, m, h, g⟩ := G.mate hs hp ho
   exact G.paired_full m h g hu.1 hu.2
 
-private theorem opposite_next {w : G.Index} (h : G.Only x d y)
+theorem opposite_next {w : G.Index} (h : G.Only x d y)
     (hu : G.OpenSide x d u) (hw : G.seams.pos u ∈ G.common x w) : w = y := by
   obtain ⟨f, g, m, hz⟩ := G.mem_common.mp hw
   have he := G.side_index hu.2 hz
@@ -1410,7 +1410,7 @@ theorem opposite_side (m : G.Match x y d e) (hu : G.OpenSide x d u) : G.OpenSide
   rw [← m.1, ← m.2.1, openSegment_symm]
   exact hu.2
 
-private theorem connection (hx : u ∈ G.seams.part x) (hy : u ∈ G.seams.part y) :
+theorem connection (hx : u ∈ G.seams.part x) (hy : u ∈ G.seams.part y) :
     G.pasting.Linked (G.seams.pos u) x y := by
   have h : G.seams.pos u ∈ G.seams.seam x y := by
     rw [← G.seams.intersection]
@@ -1459,7 +1459,7 @@ theorem open_match (hs : G.Simple) (hp : G.bankPairs) (ne : x ≠ y)
   subst z
   exact ⟨e, m⟩
 
-private theorem contact_side (ne : x ≠ y) (hx : u ∈ G.seams.part x)
+theorem contact_side (ne : x ≠ y) (hx : u ∈ G.seams.part x)
     (hy : u ∈ G.seams.part y) : (∃ d, G.corner x d = u) ∨ ∃ d, G.OpenSide x d u := by
   obtain ⟨v,hv,w,_,hw⟩ := G.connection hx hy {x} rfl ne.symm
   have hv' : v = x := hv
@@ -1529,7 +1529,7 @@ structure SlotOrder (i : Fin (R.n + 1)) (k : ℕ) where
 /- The rays have a bounded, strictly increasing rank around a fixed
 slot. Reversing the nonperimeter darts gives predecessor and successor.
 Induction down the ranks rules out a second component. -/
-private theorem chain {X : Type} (out inc rank : X → ℕ) (M : ℕ)
+theorem chain {X : Type} (out inc rank : X → ℕ) (M : ℕ)
     (first : X) (last : X → Prop) (ho : Function.Injective out)
     (grow : ∀ x y, inc x = out y → rank x < rank y)
     (bound : ∀ x, rank x ≤ M)
@@ -1589,7 +1589,7 @@ private theorem chain {X : Type} (out inc rank : X → ℕ) (M : ℕ)
         exact ⟨t+1,lt,ho ((hs t lt).symm.trans hy)⟩
     exact fun x => all M x (bound x)
 
-private theorem find_dart (i : Fin (R.n+1)) (k m : ℕ)
+theorem find_dart (i : Fin (R.n+1)) (k m : ℕ)
     (h : (k,m) ∈ Gap.darts (G i).faces) :
     ∃ (x : G.Index) (d : Fin 3), x.1 = i ∧ G.slot x d = k ∧ G.slot x (d+1) = m := by
   have aux (L : List Gap.Face) (hl : (k,m) ∈ Gap.darts L) :
@@ -1611,14 +1611,14 @@ private theorem find_dart (i : Fin (R.n+1)) (k m : ℕ)
   · exact ⟨⟨i,n⟩,1,rfl,he.1.symm,he.2.symm⟩
   · exact ⟨⟨i,n⟩,2,rfl,he.1.symm,he.2.symm⟩
 
-private theorem slot_injective (x : G.Index) : Function.Injective (G.slot x) := by
+theorem slot_injective (x : G.Index) : Function.Injective (G.slot x) := by
   have h := (G x.1).triangles (G.face x) (List.get_mem _ x.2)
   intro d e hd
   fin_cases d <;> fin_cases e <;> first | rfl | simp [slot] at hd; omega
 
-private def rankRay (m k s : ℕ) := if k < s then s else s + m + 1
+def rankRay (m k s : ℕ) := if k < s then s else s + m + 1
 
-private theorem rank_lt (x : G.Index) (d : Fin 3) :
+theorem rank_lt (x : G.Index) (d : Fin 3) :
     rankRay (G x.1).last (G.slot x d) (G.slot x (d+1)) <
     rankRay (G x.1).last (G.slot x d) (G.slot x (d+2)) := by
   have h := (G x.1).triangles (G.face x) (List.get_mem _ x.2)
@@ -1633,7 +1633,7 @@ private theorem rank_lt (x : G.Index) (d : Fin 3) :
   · exact .inr (.inl ⟨h.2.1,h.2.2.1,h.2.2.2.1⟩)
   · exact .inr (.inr ⟨h.2.1,h.2.2.1,h.2.2.2.1⟩)
 
-private theorem rot (d : Fin 3) : d+2+1 = d ∧ d+1+2 = d := by
+theorem rot (d : Fin 3) : d+2+1 = d ∧ d+1+2 = d := by
   revert d
   decide
 
@@ -2054,7 +2054,7 @@ open scoped Classical
 variable {a b : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal a b P l}
 variable (G : Plans R S) {f : ℕ → List ℂ}
 
-private theorem inner_get (i : Fin (R.n+1)) (k : ℕ) (hk : k ≤ (G i).C.inner.length) :
+theorem inner_get (i : Fin (R.n+1)) (k : ℕ) (hk : k ≤ (G i).C.inner.length) :
     ((G i).C.first :: (G i).C.inner)[k]? = some ((G i).pos k) := by
   have hlt : k < ((G i).C.first :: (G i).C.inner).length := by
     simpa only [List.length_cons] using Nat.lt_succ_iff.mpr hk
@@ -2062,7 +2062,7 @@ private theorem inner_get (i : Fin (R.n+1)) (k : ℕ) (hk : k ≤ (G i).C.inner.
   rw [zero_add] at he
   exact (List.getElem?_eq_getElem hlt).trans (congrArg some he.symm)
 
-private theorem bank_position (hf : G.Follows f) (i : Fin (R.n+1)) (k : ℕ) (hk : G.bankSlot i k) :
+theorem bank_position (hf : G.Follows f) (i : Fin (R.n+1)) (k : ℕ) (hk : G.bankSlot i k) :
     ∃ n, (f i.val)[n]? = some ((G i).pos k) ∧ k = if n = 0 then (G i).last else n-1 := by
   rcases hk with rfl | hle
   · refine ⟨0, ?_, by simp⟩
@@ -2083,7 +2083,7 @@ theorem simple_of_trace (T : RootTrace R S f) (hf : G.Follows f) : G.Simple := b
   rw [huv] at hu'
   exact hu'.trans hv'.symm
 
-private theorem pair_at {L : List ℂ} {c d : ℂ} :
+theorem pair_at {L : List ℂ} {c d : ℂ} :
     [c,d] <:+: L ↔ ∃ k, L[k]? = some c ∧ L[k+1]? = some d := by
   rw [List.infix_iff_getElem?]
   constructor
@@ -2112,14 +2112,14 @@ theorem step_of_bank (hf : G.Follows f) {x : G.Index} {d : Fin 3} (h : G.bank x 
   · rw [h₂]
     exact ⟨G.slot x d + 1, G.inner_get _ _ hlt.le, G.inner_get _ _ hlt⟩
 
-private theorem bank_border (i : Fin (R.n+1)) (k m : ℕ)
+theorem bank_border (i : Fin (R.n+1)) (k m : ℕ)
     (hb : (k = (G i).last ∧ m = 0) ∨ (k < (G i).C.inner.length ∧ m = k+1)) :
     Gap.Border 0 (G i).last k m := by
   rcases hb with h | ⟨h, e⟩
   · exact .inr h
   · exact .inl ⟨Nat.zero_le _, e, by unfold Gap.Plan.last; omega⟩
 
-private theorem realize {i : Fin (R.n+1)} {k m : ℕ} {c d : ℂ}
+theorem realize {i : Fin (R.n+1)} {k m : ℕ} {c d : ℂ}
     (hb : (k = (G i).last ∧ m = 0) ∨ (k < (G i).C.inner.length ∧ m = k+1))
     (hc : (G i).pos k = c) (hd : (G i).pos m = d) :
     ∃ (x : G.Index) (e : Fin 3), x.1.val = i.val ∧ G.bank x e ∧
@@ -2203,7 +2203,7 @@ theorem visit_equal (hs : G.Simple) {i : ℕ} {u v : G.Point}
   subst n
   exact G.slot_agree h₁ h₂
 
-private theorem eq_of_step (hf : G.Follows f) (hs : G.Simple) {i j : ℕ} {u v : G.Point}
+theorem eq_of_step (hf : G.Follows f) (hs : G.Simple) {i j : ℕ} {u v : G.Point}
     (hu : G.Visit i u) (hv : G.Visit j v) (he : G.seams.pos u = G.seams.pos v)
     (hne : i ≠ j) {z : ℂ} (e : BankStep f 0 R.n i (G.seams.pos u) z)
     (g : BankStep f 0 R.n j z (G.seams.pos u)) : u = v := by
@@ -2259,7 +2259,7 @@ open scoped Classical
 variable {a b : ℂ} {P : Finset ℂ} {l : ℝ} {S : Set ℂ} {R : Reciprocal a b P l}
   (G : Plans R S) {f : ℕ → List ℂ}
 
-private theorem triple {L : List ℂ} (hl : 3 ≤ L.length) :
+theorem triple {L : List ℂ} (hl : 3 ≤ L.length) :
     ∃ c z d M, L = c::z::d::M := by
   match L with
   | [] => simp at hl
@@ -2269,7 +2269,7 @@ private theorem triple {L : List ℂ} (hl : 3 ≤ L.length) :
 
 /-- The high slot precedes slot zero in the bank. Thus slot k has
 index k+1 in the full row. -/
-private theorem middle_of_drop {i : Fin (R.n+1)} {k : ℕ} {c z d : ℂ} {M : List ℂ}
+theorem middle_of_drop {i : Fin (R.n+1)} {k : ℕ} {c z d : ℂ} {M : List ℂ}
     (h : (R.p (Network.nextMark R.n i)::(G i).C.first::(G i).C.inner).drop k =
       c::z::d::M) : (G i).pos k = z := by
   have hit : ((G i).C.first::(G i).C.inner)[k]? = some z := by
@@ -2379,7 +2379,7 @@ variable (G : Plans R S) {f : ℕ → List ℂ}
 
 /-- A contact determines opposed steps. Any realization of the first step
 in its gap contains the given point on its closed side. -/
-private theorem contact_rows (T : RootTrace R S f) (hf : G.Follows f) (reg : G.Regular)
+theorem contact_rows (T : RootTrace R S f) (hf : G.Follows f) (reg : G.Regular)
     {i j : ℕ} (hne : i ≠ j) {u : G.Point} (hi : G.gap i u) (hj : G.gap j u) :
     ∃ c t : ℂ, BankStep f 0 R.n i c t ∧ BankStep f 0 R.n j t c ∧
       ∀ (z : G.Index) (k : Fin 3), z.1.val = i → G.bank z k →

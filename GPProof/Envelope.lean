@@ -377,7 +377,7 @@ variable {u a b c d : ℂ} {p : ℕ → ℂ} {X Y : ℕ → ℤ} {i j : ℕ} {E 
 def bankMoment (u : ℂ) (p : ℕ → ℂ) (X Y : ℕ → ℤ) (j : ℕ) : ℝ :=
   ∑ k ∈ range j, wedge (vec u (X k) (Y k) - vec u (X (k+1)) (Y (k+1))) (p (k+1))
 
-private theorem ray_moment (h : a ≠ b) : wedge (ray a b) b = wedge (ray a b) a := by
+theorem ray_moment (h : a ≠ b) : wedge (ray a b) b = wedge (ray a b) a := by
   have hn : (↑(dist a b) : ℂ) ≠ 0 := by exact_mod_cast (dist_pos.mpr h).ne'
   have he : (↑(dist a b) : ℂ) * ray a b = b - a := mul_div_cancel₀ _ hn
   apply sub_eq_zero.mp
@@ -485,7 +485,7 @@ structure Banks (R : Reciprocal a b P l) (A : Atlas D) where
 namespace Banks
 variable {R : Reciprocal a b P l} {A : Atlas D} (B : Banks R A)
 
-private theorem agree {x : D} (e : R.E i j) (hi : B.gap i x) (hj : B.gap j x) :
+theorem agree {x : D} (e : R.E i j) (hi : B.gap i x) (hj : B.gap j x) :
     R.panel i (A.dev x) = R.panel j (A.dev x) := by
   obtain ⟨c, d, F, Q, r, T, ⟨t, _, _, ht⟩, _⟩ := B.contact i j x e hi hj
   symm
@@ -512,7 +512,7 @@ theorem old_affine : ∀ i, ∃ b : ℝ, ∀ x, B.gap i x →
 
 /-- For a finite closed cover, a local assertion on every incident gap
 holds in a neighborhood. The other gaps can be avoided simultaneously. -/
-private theorem nearby (x : D) {q : D → Prop}
+theorem nearby (x : D) {q : D → Prop}
     (h : ∀ i, B.gap i x → ∀ᶠ y in 𝓝 x, B.gap i y → q y) : ∀ᶠ y in 𝓝 x, q y := by
   have hall : ∀ᶠ y in 𝓝 x, ∀ i ∈ range (R.n + 1), B.gap i y → q y := by
     rw [Filter.eventually_all_finset]
@@ -592,12 +592,12 @@ set_option autoImplicit false
 
 namespace GilbertPollak.Plane
 
-private theorem scale_form (u : ℂ) (x y : ℝ) (z : ℂ) :
+theorem scale_form (u : ℂ) (x y : ℝ) (z : ℂ) :
     rho * form u x y z = -wedge (vec u x y) z := by
   rw [form, mul_div_cancel₀ _ rho_pos.ne']
 
 /-- Subtract the common value at p to eliminate both affine constants. -/
-private theorem relative_height {u p : ℂ} {x y a b c d : ℝ}
+theorem relative_height {u p : ℂ} {x y a b c d : ℝ}
     (eqp : form u x y p + c = form u a b p + d) (z : ℂ) :
     wedge (vec u x y - vec u a b) (z-p) =
       rho * (form u a b z + d - (form u x y z + c)) := by
@@ -611,7 +611,7 @@ private theorem relative_height {u p : ℂ} {x y a b c d : ℝ}
 
 /-- Determine the coefficient of a vector parallel to t using a single
 transverse test vector z. No division by a coordinate of t is needed. -/
-private theorem parallel_factor {v t z : ℂ} (h : wedge v t = 0)
+theorem parallel_factor {v t z : ℂ} (h : wedge v t = 0)
     (hz : 0 < wedge t z) :
     v = (↑(wedge v z / wedge t z) : ℂ) * t := by
   apply Complex.ext
@@ -680,24 +680,24 @@ namespace GilbertPollak.Plane.Atlas
 variable {D : Type*} [MetricSpace D] (A : Atlas D)
     {x : D} {v : ℂ} {b c : ℝ} {f g : ℝ → D}
 
-private theorem speed (hv : ‖v‖ = 1) (w : ℂ) (s t : ℝ) :
+theorem speed (hv : ‖v‖ = 1) (w : ℂ) (s t : ℝ) :
     dist (w + s • v) (w + t • v) = |s-t| := by
   rw [dist_eq_norm, add_sub_add_left_eq_sub, ← sub_smul, norm_smul,
       Real.norm_eq_abs, hv, mul_one]
 
-private theorem speed_zero (hv : ‖v‖ = 1) (w : ℂ) (s : ℝ) :
+theorem speed_zero (hv : ‖v‖ = 1) (w : ℂ) (s : ℝ) :
     dist (w + s • v) w = |s| := by
   simpa using speed hv w s 0
 
 /-- A ray may touch the boundary only at its terminal time. -/
-private structure Ray (x : D) (v : ℂ) (b : ℝ) (f : ℝ → D) : Prop where
+structure Ray (x : D) (v : ℂ) (b : ℝ) (f : ℝ → D) : Prop where
   nonneg : 0 ≤ b
   start : f 0 = x
   stay : ∀ t, 0 ≤ t → t < b → A.inside (f t)
   proj : ∀ t, 0 ≤ t → t ≤ b → A.dev (f t) = A.dev x + t • v
   length : ∀ s t, 0 ≤ s → s ≤ t → t ≤ b → dist (f s) (f t) ≤ t-s
 
-private theorem close_on_ray (hf : A.Ray x v b f) {s t : ℝ}
+theorem close_on_ray (hf : A.Ray x v b f) {s t : ℝ}
     (hs : 0 ≤ s) (hs' : s ≤ b) (ht : 0 ≤ t) (ht' : t ≤ b) :
     dist (f s) (f t) ≤ |s-t| := by
   rcases le_total s t with h | h
@@ -708,7 +708,7 @@ private theorem close_on_ray (hf : A.Ray x v b f) {s t : ℝ}
 
 /-- Two lifts agree up to the earlier boundary hit. Use intrinsic
 neighborhoods to prevent switching between coincident projections. -/
-private theorem consistent (hf : A.Ray x v b f) (hg : A.Ray x v c g)
+theorem consistent (hf : A.Ray x v b f) (hg : A.Ray x v c g)
     {t : ℝ} (ht : 0 ≤ t) (hb : t < b) (hc : t < c) : f t = g t := by
   have hp : IsPreconnected (Set.Icc (0 : ℝ) t) := isPreconnected_Icc
   have H : (f 0 = g 0) ↔ (f t = g t) := by
@@ -747,7 +747,7 @@ private theorem consistent (hf : A.Ray x v b f) (hg : A.Ray x v c g)
   exact H.mp (hf.start.trans hg.start.symm)
 
 
-private theorem stationary (x : D) (v : ℂ) : A.Ray x v 0 (fun _ => x) where
+theorem stationary (x : D) (v : ℂ) : A.Ray x v 0 (fun _ => x) where
   nonneg := le_rfl
   start := rfl
   stay := by intro t ht ht'; linarith
@@ -756,7 +756,7 @@ private theorem stationary (x : D) (v : ℂ) : A.Ray x v 0 (fun _ => x) where
 
 /-- At every interior endpoint one can prolong the lifted ray inside a
 single isometric chart. -/
-private theorem extend (hv : ‖v‖ = 1) (hf : A.Ray x v b f) (he : A.inside (f b)) :
+theorem extend (hv : ‖v‖ = 1) (hf : A.Ray x v b f) (he : A.inside (f b)) :
     ∃ b' > b, ∃ f', A.Ray x v b' f' := by
   obtain ⟨r, hr, inside, chart, shift⟩ := A.chart _ he
   let c := b + r/2
@@ -808,7 +808,7 @@ variable [CompactSpace D]
 
 /-- Intrinsic nested closed balls supply the endpoint of a unit-speed
 lift defined on a half-open interval. -/
-private theorem endpoint (p : ℝ → D) (hb : 0 < b)
+theorem endpoint (p : ℝ → D) (hb : 0 < b)
     (hlen : ∀ u v, 0 ≤ u → u ≤ v → v < b → dist (p u) (p v) ≤ v-u) :
     ∃ z, ∀ t, 0 ≤ t → t < b → dist z (p t) ≤ b-t := by
   let T := {t : ℝ // 0 ≤ t ∧ t < b}
@@ -834,7 +834,7 @@ private theorem endpoint (p : ℝ → D) (hb : 0 < b)
 
 /-- Complete the lift at its limiting time using the intrinsic metric.
 Continuity identifies the developed image of that endpoint. -/
-private theorem close_ray (hv : ‖v‖ = 1) (hb : 0 < b) (p : ℝ → D) (hp : p 0 = x)
+theorem close_ray (hv : ‖v‖ = 1) (hb : 0 < b) (p : ℝ → D) (hp : p 0 = x)
     (hs : ∀ t, 0 ≤ t → t < b → A.inside (p t))
     (hπ : ∀ t, 0 ≤ t → t < b → A.dev (p t) = A.dev x + t • v)
     (hlen : ∀ u w, 0 ≤ u → u ≤ w → w < b → dist (p u) (p w) ≤ w-u) :
@@ -880,7 +880,7 @@ private theorem close_ray (hv : ‖v‖ = 1) (hb : 0 < b) (p : ℝ → D) (hp : 
 
 /-- Take the supremum of possible continuation times. The development
 bounds them, and agreement of all shorter lifts gives the limiting ray. -/
-private theorem maximal (hx : A.inside x) (hv : ‖v‖ = 1) :
+theorem maximal (hx : A.inside x) (hv : ‖v‖ = 1) :
     ∃ b > 0, ∃ f, A.Ray x v b f ∧ ¬ A.inside (f b) := by
   let S := {t : ℝ | ∃ f, A.Ray x v t f}
   have hc : Continuous (fun z => dist (A.dev z) (A.dev x)) :=
@@ -1191,7 +1191,7 @@ def tangent (q : ℂ) : ℂ →L[ℝ] ℝ :=
 
 variable {q : ℂ}
 
-private theorem axis_point (hq : q ≠ 0) {z : ℂ} (hz : z ∈ sphere c ‖q‖)
+theorem axis_point (hq : q ≠ 0) {z : ℂ} (hz : z ∈ sphere c ‖q‖)
     (hi : normal q (z - c) = 0) :
     z = c + tangent q (z - c) • q ∧ |tangent q (z - c)| = 1 := by
   let x := q⁻¹ * (z - c)
@@ -1320,7 +1320,7 @@ theorem supporting_plane (hr : 0 < r)
 
 /-- Express a real-linear functional using the oriented imaginary
 coordinate. This makes the direction compact after normalization. -/
-private theorem as_im (F : ℂ →L[ℝ] ℝ) :
+theorem as_im (F : ℂ →L[ℝ] ℝ) :
     ∃ v : ℂ, ∀ z, (v * z).im = F z := by
   refine ⟨(F Complex.I : ℂ) + (F 1 : ℂ) * Complex.I, ?_⟩
   intro z
@@ -1406,7 +1406,7 @@ theorem affine_contact_interior {D : Set ℂ} {z : ℂ}
   simp only [map_sub, map_add] at h1 h2 h3 he ⊢
   linarith
 
-private theorem supporting_line_excludes_interior {K : Set ℂ} {z : ℂ}
+theorem supporting_line_excludes_interior {K : Set ℂ} {z : ℂ}
     (hq : q ≠ 0) (hn : ∀ w ∈ K, 0 ≤ normal q (w - c))
     (hz : normal q (z - c) = 0) : z ∉ interior K := by
   have hnz : normal q ≠ 0 := by
@@ -1470,7 +1470,7 @@ theorem nonaffine_diameter (hr : 0 < r)
     rw [← add_mul, hab, one_mul, sub_self]
   exact supporting_line_excludes_interior hq hn hline hi
 
-private theorem line_segment {s t : ℝ} (c d : ℂ) (ht : |t| ≤ s) :
+theorem line_segment {s t : ℝ} (c d : ℂ) (ht : |t| ≤ s) :
     c + t • d ∈ segment ℝ (c - s • d) (c + s • d) := by
   obtain ⟨a, b, ha, hb, hab, he⟩ :=
     Icc_subset_segment (show t ∈ Icc (-s) s from abs_le.mp ht)
@@ -1480,7 +1480,7 @@ private theorem line_segment {s t : ℝ} (c d : ℂ) (ht : |t| ≤ s) :
   rw [smul_eq_mul, smul_eq_mul] at he
   rw [he]
 
-private theorem parallel_radius {d : ℂ} (hd : ‖d‖ = 1) (hr : 0 < r)
+theorem parallel_radius {d : ℂ} (hd : ‖d‖ = 1) (hr : 0 < r)
     (hqr : ‖q‖ = r) (hn : normal q d = 0) : r • d = q ∨ r • d = -q := by
   have hq : q ≠ 0 := norm_ne_zero_iff.mp (hqr.trans_ne hr.ne')
   have hz : r • d ∈ sphere (0 : ℂ) ‖q‖ := by

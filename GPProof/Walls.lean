@@ -490,7 +490,7 @@ theorem wall_compact {T : Set D} {a b : D} (wall : A.Wall T a b) :
 
 variable [Fintype E] {S : E → Set D} {p q : E → D}
 
-private theorem closed_family (walls : ∀ e, A.Wall (S e) (p e) (q e)) :
+theorem closed_family (walls : ∀ e, A.Wall (S e) (p e) (q e)) :
     IsClosed (⋃ e, insert (p e) (insert (q e) (S e))) :=
   isClosed_iUnion_of_finite fun e => (wall_compact (walls e)).isClosed
 
@@ -726,10 +726,10 @@ theorem SideChart.near_inside (C : A.SideChart z) (r : ℝ) (hr : 0 < r) :
     (C.connected_half_ball (lt_min hr C.pos) (min_le_right _ _)).nonempty
   exact ⟨w, ball_subset_ball (min_le_left _ _) hw, hi⟩
 
-private def adjacentAt (A : Atlas D) (z : D) (B : Region U) : Prop :=
+def adjacentAt (A : Atlas D) (z : D) (B : Region U) : Prop :=
   ∃ r > 0, ∀ w ∈ ball z r, A.inside w → w ∈ B.pts
 
-private theorem adjacent_exists (C : A.SideChart z)
+theorem adjacent_exists (C : A.SideChart z)
     (hu : ∃ r > 0, ∀ w ∈ ball z r, A.inside w → w ∈ U) :
     ∃ B : Region U, adjacentAt A z B := by
   obtain ⟨r, hr, h⟩ := hu
@@ -743,7 +743,7 @@ private theorem adjacent_exists (C : A.SideChart z)
   intro w hw hi
   exact hc.isPreconnected.subset_connectedComponentIn hx hsub ⟨hw, hi⟩
 
-private theorem adjacent_unique (C : A.SideChart z)
+theorem adjacent_unique (C : A.SideChart z)
     {B E : Region U} (hb : adjacentAt A z B) (he : adjacentAt A z E) : B = E := by
   obtain ⟨b, hb, hB⟩ := hb
   obtain ⟨e, he, hE⟩ := he
@@ -755,7 +755,7 @@ private theorem adjacent_unique (C : A.SideChart z)
 
 /-- The locally determined component cannot change along a connected
 open boundary arc. No openness assumption on U is needed. -/
-private theorem arc_component (s : A.Arc p q)
+theorem arc_component (s : A.Arc p q)
     (around : ∀ z ∈ s.side, ∃ r > 0, ∀ w ∈ ball z r, A.inside w → w ∈ U) :
     ∃ B : Region U, ∀ z ∈ s.side, adjacentAt A z B := by
   have chart (w : D) (hw : w ∈ s.side) : Nonempty (A.SideChart w) := by
@@ -845,7 +845,7 @@ variable {D : Type*} [MetricSpace D] (A : Atlas D) {U : Set D}
 
 /-- Every neighborhood of an interior point contains an open
 path-connected neighborhood on one sheet of the development. -/
-private theorem chart_neighborhood {x : D} (hx : A.inside x)
+theorem chart_neighborhood {x : D} (hx : A.inside x)
     {S : Set D} (ho : IsOpen S) (hs : x ∈ S) :
     ∃ V, IsOpen V ∧ x ∈ V ∧ V ⊆ S ∧ IsPathConnected V := by
   obtain ⟨C⟩ := A.devChart x hx
@@ -879,7 +879,7 @@ theorem region_open (ho : IsOpen U) (hi : U ⊆ {x | A.inside x})
 
 /-- Path connectivity is a local equivalence relation here. Propagate
 it on the preconnected region using open neighborhoods inside it. -/
-private theorem region_joined (ho : IsOpen U) (hi : U ⊆ {x | A.inside x})
+theorem region_joined (ho : IsOpen U) (hi : U ⊆ {x | A.inside x})
     (C : Region U) {x y : D} (hx : x ∈ C.pts) (hy : y ∈ C.pts) :
     JoinedIn C.pts x y := by
   refine C.pre.induction₂ (JoinedIn C.pts) ?_
@@ -891,7 +891,7 @@ private theorem region_joined (ho : IsOpen U) (hi : U ⊆ {x | A.inside x})
   intro w hw
   exact (hp.joinedIn z hzv w hw).mono hsub
 
-private theorem real_path {S : Set D} {x y : D} (h : JoinedIn S x y) :
+theorem real_path {S : Set D} {x y : D} (h : JoinedIn S x y) :
     ∃ c : ℝ → D, Continuous c ∧ c 0 = x ∧ c 1 = y ∧ ∀ t, c t ∈ S := by
   obtain ⟨p, hp⟩ := h
   refine ⟨p.extend, p.continuous_extend, p.extend_zero, p.extend_one, ?_⟩
@@ -1072,7 +1072,7 @@ variable {D : Type} [MetricSpace D] {A : Atlas D}
   {p q x : D} {F G S : Set D} (J : A.Jump S p q)
   {i j : ℤ}
 
-private theorem bridge {f : ℝ → D} (hf : ContinuousOn f (Icc 0 1))
+theorem bridge {f : ℝ → D} (hf : ContinuousOn f (Icc 0 1))
     {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ 1) (hab : a < b)
     (hi : ∀ t ∈ Ioo a b, A.inside (f t) ∧ f t ∉ S)
     (h₁ : ∃ r > 0, ∀ t ∈ Ioo a b, dist t a < r → J.value (f t) = i)
@@ -1093,7 +1093,7 @@ private theorem bridge {f : ℝ → D} (hf : ContinuousOn f (Icc 0 1))
   rintro _ ⟨t,ht,rfl⟩
   exact hi t ht
 
-private theorem at_end {f : ℝ → D} (hf : ContinuousOn f (Icc 0 1))
+theorem at_end {f : ℝ → D} (hf : ContinuousOn f (Icc 0 1))
     {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) (hi : ∀ t ∈ Ioo (0 : ℝ) 1, A.inside (f t))
     (h : J.Trace F i) (hx : f a ∈ F) {U : Set ℝ} (hu : U ⊆ Ioo (0 : ℝ) 1) :
     ∃ r > 0, ∀ t ∈ U, dist t a < r → J.value (f t) = i := by
@@ -1168,13 +1168,13 @@ open Set Metric
 variable {D : Type*} [MetricSpace D] (A : Atlas D)
     {U S : Set D} {p q x : D}
 
-private def sideValue (a b w : ℂ) : ℝ := wedge (b-a) (w-a)
+def sideValue (a b w : ℂ) : ℝ := wedge (b-a) (w-a)
 
-private theorem side_reverse (a b w : ℂ) : sideValue b a w = -sideValue a b w := by
+theorem side_reverse (a b w : ℂ) : sideValue b a w = -sideValue a b w := by
   simp only [sideValue, wedge, Complex.sub_re, Complex.sub_im]
   ring
 
-private theorem side_normal (a b w : ℂ) (t : ℝ) :
+theorem side_normal (a b w : ℂ) (t : ℝ) :
     sideValue a b (w + t • (Complex.I * (b-a))) = sideValue a b w + t * ‖b-a‖ ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_apply]
   simp only [sideValue, wedge, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im,
@@ -1182,7 +1182,7 @@ private theorem side_normal (a b w : ℂ) (t : ℝ) :
     Complex.I_re, Complex.I_im]
   ring
 
-private theorem side_convex (a b : ℂ) : Convex ℝ {w | 0 < sideValue a b w} := by
+theorem side_convex (a b : ℂ) : Convex ℝ {w | 0 < sideValue a b w} := by
   intro u hu v hv s t hs ht hst
   change 0 < sideValue a b u at hu
   change 0 < sideValue a b v at hv
@@ -1199,7 +1199,7 @@ private theorem side_convex (a b : ℂ) : Convex ℝ {w | 0 < sideValue a b w} :
 
 /-- Connectedness and incidence of the open chord, independently of
 the number of times the whole disk covers a point of the plane. -/
-private theorem wall_data (h : A.Wall S p q) :
+theorem wall_data (h : A.Wall S p q) :
     IsPreconnected S ∧ S.Nonempty ∧ p ∈ closure S ∧ q ∈ closure S ∧ A.dev p ≠ A.dev q ∧
     ∀ z ∈ S, sideValue (A.dev p) (A.dev q) (A.dev z) = 0 := by
   obtain ⟨x, v, hv, L, rfl, rfl, rfl⟩ := h
@@ -1231,7 +1231,7 @@ private theorem wall_data (h : A.Wall S p q) :
 
 /-- At every interior point on the developed line, arbitrarily close
 opposite points exist in the same chart. Their midpoint is exact. -/
-private theorem opposite (hx : A.inside x) (hne : A.dev p ≠ A.dev q)
+theorem opposite (hx : A.inside x) (hne : A.dev p ≠ A.dev q)
     (hz : sideValue (A.dev p) (A.dev q) (A.dev x) = 0) (r : ℝ) (hr : 0 < r) :
     ∃ w z, dist w x < r ∧ dist z x < r ∧ A.dev w + A.dev z = 2 * A.dev x ∧
       A.LeftAt p q w ∧ A.LeftAt q p z := by
@@ -1265,11 +1265,11 @@ private theorem opposite (hx : A.inside x) (hne : A.dev p ≠ A.dev q)
     rw [side_reverse, hz'', side_normal, hz, zero_add, neg_mul, neg_neg]
     exact mul_pos ht (sq_pos_of_pos hnorm)
 
-private def halfBall (p q x : D) (r : ℝ) : Set D :=
+def halfBall (p q x : D) (r : ℝ) : Set D :=
   {y | dist y x < r ∧ A.LeftAt p q y}
 
 /-- Lift the convex open half-ball using a single inverse branch. -/
-private theorem half_connected (C : A.DevChart x) (p q : D) {r : ℝ} (hr : r ≤ C.r) :
+theorem half_connected (C : A.DevChart x) (p q : D) {r : ℝ} (hr : r ≤ C.r) :
     IsPreconnected (A.halfBall p q x r) := by
   let T := ball (A.dev x) r ∩ {w | 0 < sideValue (A.dev p) (A.dev q) w}
   have hcv : Convex ℝ T := (convex_ball _ _).inter (side_convex _ _)
@@ -1294,10 +1294,10 @@ private theorem half_connected (C : A.DevChart x) (p q : D) {r : ℝ} (hr : r �
   exact hcv.isPreconnected.image C.lift (C.continuous.mono hsub)
 
 /-- The indicated region occupies this side of a neighborhood of x. -/
-private def occupies (p q : D) (B : Region U) (x : D) : Prop :=
+def occupies (p q : D) (B : Region U) (x : D) : Prop :=
   ∃ r > 0, A.halfBall p q x r ⊆ B.pts
 
-private theorem local_bank (hx : A.inside x) (hxS : x ∈ S) (hne : A.dev p ≠ A.dev q)
+theorem local_bank (hx : A.inside x) (hxS : x ∈ S) (hne : A.dev p ≠ A.dev q)
     (hz : ∀ z ∈ S, sideValue (A.dev p) (A.dev q) (A.dev z) = 0)
     (ha : A.Around U S) : ∃ B : Region U, A.occupies p q B x := by
   obtain ⟨C⟩ := A.devChart x hx
@@ -1315,7 +1315,7 @@ private theorem local_bank (hx : A.inside x) (hxS : x ∈ S) (hne : A.dev p ≠ 
   have hc := A.half_connected C p q (show r ≤ C.r from min_le_right _ _)
   exact ⟨Region.atPoint (hsub hw'), r, hr, hc.subset_connectedComponentIn hw' hsub⟩
 
-private theorem unique_bank {B F : Region U} (hx : A.inside x) (hne : A.dev p ≠ A.dev q)
+theorem unique_bank {B F : Region U} (hx : A.inside x) (hne : A.dev p ≠ A.dev q)
     (hz : sideValue (A.dev p) (A.dev q) (A.dev x) = 0)
     (hB : A.occupies p q B x) (hF : A.occupies p q F x) : B = F := by
   obtain ⟨a, ha, h₁⟩ := hB
@@ -1327,7 +1327,7 @@ private theorem unique_bank {B F : Region U} (hx : A.inside x) (hne : A.dev p �
   have hu := B.subset h₃
   exact (Region.eq_of_mem h₃ hu).symm.trans (Region.eq_of_mem h₄ hu)
 
-private theorem shrink {B : Region U} {r : ℝ}
+theorem shrink {B : Region U} {r : ℝ}
     (h : A.halfBall p q x r ⊆ B.pts) {y : D} (hy : dist y x < r) :
     A.occupies p q B y := by
   refine ⟨r - dist y x, sub_pos.mpr hy, ?_⟩
@@ -1336,7 +1336,7 @@ private theorem shrink {B : Region U} {r : ℝ}
 
 /-- A fixed side selects the same connected component all along the
 wall. Nearby centers inherit a smaller half-ball in the same component. -/
-private theorem along_wall (hc : IsPreconnected S) (hneS : S.Nonempty)
+theorem along_wall (hc : IsPreconnected S) (hneS : S.Nonempty)
     (hi : S ⊆ {x | A.inside x}) (hne : A.dev p ≠ A.dev q)
     (hz : ∀ z ∈ S, sideValue (A.dev p) (A.dev q) (A.dev z) = 0)
     (ha : A.Around U S) : ∃ B : Region U, A.NearSide S p q B.pts := by
@@ -1365,12 +1365,12 @@ private theorem along_wall (hc : IsPreconnected S) (hneS : S.Nonempty)
   obtain ⟨r, hr, hsub⟩ := h.mp hB
   exact ⟨r, hr, fun _ hw hL => hsub ⟨hw, hL⟩⟩
 
-private theorem attends {B : Region U} (h : A.NearSide S p q B.pts)
+theorem attends {B : Region U} (h : A.NearSide S p q B.pts)
     (hx : x ∈ S) : A.occupies p q B x := by
   obtain ⟨r, hr, hside⟩ := h x hx
   exact ⟨r, hr, fun _ hw => hside _ hw.1 hw.2⟩
 
-private theorem bank_closure {B : Region U} (hx : A.inside x) (hne : A.dev p ≠ A.dev q)
+theorem bank_closure {B : Region U} (hx : A.inside x) (hne : A.dev p ≠ A.dev q)
     (hz : sideValue (A.dev p) (A.dev q) (A.dev x) = 0)
     (h : A.occupies p q B x) : x ∈ closure B.pts := by
   rw [Metric.mem_closure_iff]
@@ -1383,7 +1383,7 @@ private theorem bank_closure {B : Region U} (hx : A.inside x) (hne : A.dev p ≠
 /-- The two closures fill a neighborhood of each wall point. Points
 on the supporting line can be approached normally inside the chart,
 without identifying the supporting line with its projection. -/
-private theorem together {B F : Region U} (hx : A.inside x) (hne : A.dev p ≠ A.dev q)
+theorem together {B F : Region U} (hx : A.inside x) (hne : A.dev p ≠ A.dev q)
     (hB : A.occupies p q B x) (hF : A.occupies q p F x) :
     x ∈ interior (closure B.pts ∪ closure F.pts) := by
   obtain ⟨r, hr, hin, _, _⟩ := A.chart x hx
@@ -1480,7 +1480,7 @@ theorem wall_linear (h : A.Wall S p q) :
 
 /-- In the frame of the line, vanishing of the endpoint determinant
 exactly specifies the transverse coordinate. -/
-private theorem line_test (L : A.Line x v) (w : ℂ) :
+theorem line_test (L : A.Line x v) (w : ℂ) :
     wedge (A.dev (L.move L.hi) - A.dev (L.move L.lo)) (w - A.dev (L.move L.lo)) = 0 ↔
       wedge v w = wedge v (A.dev x) := by
   have lt := L.bounds.1.trans L.bounds.2
@@ -1496,7 +1496,7 @@ private theorem line_test (L : A.Line x v) (w : ℂ) :
 /-- An interior wall point has a neighborhood in which a point on the
 developed line must lie on the same lift. The longitudinal difference
 recovers the change of line parameter. -/
-private theorem line_near (L : A.Line x v) (hv : ‖v‖ = 1)
+theorem line_near (L : A.Line x v) (hv : ‖v‖ = 1)
     {t : ℝ} (ht : t ∈ Ioo L.lo L.hi) :
     ∃ r > 0, ∀ y ∈ ball (L.move t) r, wedge v (A.dev y) = wedge v (A.dev x) →
       y ∈ L.move '' Ioo L.lo L.hi := by
@@ -1645,7 +1645,7 @@ noncomputable section
 namespace GilbertPollak.Plane
 open Set
 
-private theorem split_real {X : Type*} [MetricSpace X]
+theorem split_real {X : Type*} [MetricSpace X]
     (U V : Set X) (hu : IsOpen U) (hv : IsOpen V) (cover : ∀ x, x ∈ U ∨ x ∈ V)
     (f : X → ℝ) (hf : ContinuousOn f (U ∩ V)) :
     ∃ a b : X → ℝ, ContinuousOn a U ∧ ContinuousOn b V ∧ ∀ x, a x - b x = f x := by
@@ -1768,7 +1768,7 @@ noncomputable section
 namespace GilbertPollak.Plane.Atlas
 open Set Metric
 
-private theorem indicator_continuous {X : Type} [TopologicalSpace X] {T : Set X}
+theorem indicator_continuous {X : Type} [TopologicalSpace X] {T : Set X}
     (W : X → ℝ) (hc : Continuous W) (hn : ∀ x ∈ T, W x ≠ 0) :
     ContinuousOn (fun x => if 0 < W x then (1 : ℤ) else 0) T := by
   apply continuousOn_of_forall_continuousAt
@@ -1782,7 +1782,7 @@ private theorem indicator_continuous {X : Type} [TopologicalSpace X] {T : Set X}
 
 /-- Convert a continuous integer label on an open part of the subtype
 to a function on the ambient metric space, locally constant on that part. -/
-private theorem ambient_label {D : Type} [MetricSpace D] {I W : Set D}
+theorem ambient_label {D : Type} [MetricSpace D] {I W : Set D}
     (ho : IsOpen W) (hi : W ⊆ I) (G : I → ℤ)
     (hc : ContinuousOn G (((↑) : I → D) ⁻¹' W)) :
     ∃ g : D → ℤ, (∀ x : I, g x.val = G x) ∧
@@ -1903,11 +1903,11 @@ open scoped Classical
 
 variable {V A I : Type*} {n : ℕ} (G : Network V A I n)
 
-private def label : V ⊕ ℕ → V ⊕ ℕ
+def label : V ⊕ ℕ → V ⊕ ℕ
   | .inl f => if h : ∃ i, G.exterior f i then .inr (Classical.choose h) else .inl f
   | .inr i => .inr i
 
-private theorem label_gap
+theorem label_gap
     (unique : ∀ f i j, G.exterior f i → G.exterior f j → i = j)
     (x : V ⊕ ℕ) (i : ℕ) (hx : G.onGap x i) : G.label x = .inr i := by
   cases x with
@@ -1917,11 +1917,11 @@ private theorem label_gap
     exact congrArg Sum.inr (unique f _ _ (Classical.choose_spec h) hx)
   | inr j => exact congrArg Sum.inr (show j = i from hx)
 
-private def belongs (x : V ⊕ ℕ) : V ⊕ ℕ → Prop
+def belongs (x : V ⊕ ℕ) : V ⊕ ℕ → Prop
   | .inl f => x = .inl f
   | .inr j => G.onGap x j
 
-private theorem belongs_label (x : V ⊕ ℕ) : G.belongs x (G.label x) := by
+theorem belongs_label (x : V ⊕ ℕ) : G.belongs x (G.label x) := by
   cases x with
   | inl f =>
     simp only [label]
@@ -1930,7 +1930,7 @@ private theorem belongs_label (x : V ⊕ ℕ) : G.belongs x (G.label x) := by
     · rfl
   | inr i => rfl
 
-private theorem compatible (x y : V ⊕ ℕ) (e : G.label x = G.label y) :
+theorem compatible (x y : V ⊕ ℕ) (e : G.label x = G.label y) :
     x = y ∨ ∃ j, G.onGap x j ∧ G.onGap y j := by
   have hx := G.belongs_label x
   have hy := G.belongs_label y
@@ -1943,12 +1943,12 @@ private theorem compatible (x y : V ⊕ ℕ) (e : G.label x = G.label y) :
     rw [h] at hx hy
     exact Or.inr ⟨j, hx, hy⟩
 
-private def pairing (χ : A → ℤ) (w : V ⊕ ℕ → ℤ) : ℤ :=
+def pairing (χ : A → ℤ) (w : V ⊕ ℕ → ℤ) : ℤ :=
   ∑ d : G.Dart, (χ (G.dartFrom d) - χ (G.dartTo d)) * w (G.dartFace d)
 
 /-- In the sum on all darts, the extra closing dart cancels the
 boundary term selected by the potential. -/
-private theorem pairing_delta (h : G.Stokes)
+theorem pairing_delta (h : G.Stokes)
     (bound : ∀ f i, G.exterior f i → i ≤ n)
     (χ : A → ℤ) (k : ℕ) (hk : k ≤ n) (w : V ⊕ ℕ → ℤ)
     (hw : ∀ x j, G.onGap x j → j ≤ n → w x = if k = j then 1 else 0) :
@@ -1976,9 +1976,9 @@ private theorem pairing_delta (h : G.Stokes)
     rw [hw (.inr j.val) j.val rfl (Nat.le_of_lt_succ j.isLt)]
     simp [hkj]
 
-private def test (v x : V ⊕ ℕ) : ℤ := if G.label x = v then 1 else 0
+def test (v x : V ⊕ ℕ) : ℤ := if G.label x = v then 1 else 0
 
-private theorem test_gap
+theorem test_gap
     (unique : ∀ f i j, G.exterior f i → G.exterior f j → i = j)
     (k : ℕ) (x : V ⊕ ℕ) (j : ℕ) (hx : G.onGap x j) :
     G.test (.inr k) x = if k = j then 1 else 0 := by
@@ -1986,7 +1986,7 @@ private theorem test_gap
 
 /-- A label away from the boundary can be tested by adding its indicator
 to the selector of gap zero and subtracting the unmodified identity. -/
-private theorem pairing_test (h : G.Stokes)
+theorem pairing_test (h : G.Stokes)
     (unique : ∀ f i j, G.exterior f i → G.exterior f j → i = j)
     (bound : ∀ f i, G.exterior f i → i ≤ n)
     (χ : A → ℤ) (v : V ⊕ ℕ) : G.pairing χ (G.test v) = 0 := by
@@ -2008,10 +2008,10 @@ private theorem pairing_test (h : G.Stokes)
     simp only [pairing, mul_add, sum_add_distrib]
   rwa [he, hz, add_zero] at ht
 
-private def key (mark : G.Dart → A) (d : G.Dart) : A × (V ⊕ ℕ) :=
+def key (mark : G.Dart → A) (d : G.Dart) : A × (V ⊕ ℕ) :=
   (mark d, G.label (G.dartFace d))
 
-private theorem count_key (mark : G.Dart → A) (m : A) (v : V ⊕ ℕ) :
+theorem count_key (mark : G.Dart → A) (m : A) (v : V ⊕ ℕ) :
     ∑ d : G.Dart, (if mark d = m then (1 : ℤ) else 0) * G.test v (G.dartFace d) =
       (Fintype.card {d // G.key mark d = (m,v)} : ℤ) := by
   rw [Fintype.card_subtype, natCast_card_filter]
@@ -2020,7 +2020,7 @@ private theorem count_key (mark : G.Dart → A) (m : A) (v : V ⊕ ℕ) :
   by_cases hd : mark d = m <;> simp [key, test, hd]
 
 /-- The two indicators count occurrences of a single (mark, label) pair. -/
-private theorem equal_fibers (h : G.Stokes)
+theorem equal_fibers (h : G.Stokes)
     (unique : ∀ f i j, G.exterior f i → G.exterior f j → i = j)
     (bound : ∀ f i, G.exterior f i → i ≤ n)
     (z : A × (V ⊕ ℕ)) :
