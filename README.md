@@ -1,82 +1,51 @@
-# The Gilbert–Pollak inequality in Lean 4
+# The Gilbert–Pollak inequality for finite planar networks
 
-For every finite terminal set \(P\) in the Euclidean plane,
+For any finite set of points in the Euclidean plane, let $M$ be the length of a minimum spanning tree on those points. Every finite network connecting the points, even one that can introduce arbitrary additional vertices, has length at least
 
-\[
-  \frac{\sqrt 3}{2}\,\operatorname{MST}(P) \leq \operatorname{Steiner}(P).
-\]
+$$
+\frac{\sqrt{3}}{2} M.
+$$
 
-[**Inequality.lean**](Inequality.lean) proves this with no hypotheses on the terminal set. The result includes empty sets and singletons. The scope is the inequality alone. [Triangles.lean](Triangles.lean) also contains the sharpness example of a unit equilateral triangle.
+[Read the statement](Challenge.lean) · [See the proof entry point](Solution.lean) · [Follow the mathematical argument](PROOF.md) · [Check the metadata](formalization.yaml)
 
-## What to inspect
+## What is proved
 
-1. **Start with the claim in real coordinates.** [audit/Target.lean](audit/Target.lean) imports only Mathlib. It uses points in \(\mathbb R\times\mathbb R\), finite sets of edges, paths following edges in either direction and the explicit square-root formula for length. Its proposition `Statement` says that there exists a minimum spanning tree \(T\) on \(P\) such that **every** finite network \(F\) connecting \(P\) satisfies \(\frac{\sqrt3}{2} L(T)\le L(F)\). Auxiliary points in \(F\) are unrestricted. [audit/Transfer.lean](audit/Transfer.lean) proves `GilbertPollakAudit.verified : GilbertPollakAudit.Statement` by transporting lengths, paths and edge deletions through the coordinate bijection.
-2. **Read the proof endpoints.** [Networks.lean](Networks.lean) gives `network_comparison` and `gilbert_pollak_explicit`. The latter uses only standard Lean and Mathlib objects in its statement. [Inequality.lean](Inequality.lean) supplies the geometric construction and the infimum inequality in the namespace `GilbertPollak.Plane`.
-3. **Check assumptions and the proof terms.** [checked.txt](checked.txt) records source digests, axiom reports and a replay of the dependencies of five final theorems starting from an empty Lean kernel environment. Instructions for rerunning the checks are below.
+The declaration compared by [Comparator](comparator.json) is `GilbertPollakAudit.gilbert_pollak`. Its statement uses only Mathlib and locally defined terms. The existential quantifier chooses a tree **before** the universal quantifier ranges over competing networks. The theorem includes minimality among all trees using only terminals.
 
-The main theorem in [Inequality.lean](Inequality.lean) is
+Points are pairs of real numbers. An edge contributes the square root of the sum of the squared coordinate differences. A walk can follow edges in either direction. Deleting any edge of the tree disconnects its ends, so the tree has no loops, reversed duplicates or cycles. The competing network can contain all of these. Its endpoints need not be terminals and there is no bound on their number beyond finiteness. Crossing segments can always be split at a crossing if a junction there is intended.
 
-```lean
-theorem gilbert_pollak (T : Finset ℂ) :
-    Real.sqrt 3 / 2 * mst T ≤ steiner T :=
-  gilbert_pollak_of_pasting pasting T
+Every Euclidean Steiner tree is one of these competitors. Conversely, from any competitor connecting a nonempty terminal set, discard other components and delete cycle edges to get a tree of no greater length. Thus taking the infimum over competitors gives the usual Steiner minimum length. Cross multiplication avoids division by zero for empty sets and singletons, where the empty tree suffices. The formalized claim is the lower bound. It makes no assertion about equality cases.
 
-theorem conjecture : Conjecture := gilbert_pollak
-```
+## How to check it
 
-Here `pasting` is a **proved theorem** in the same file. It chooses triangle plans that follow the actual tree contour and constructs every field of `Plans.Geometry`. The proof uses the actual exposed sides and constructs angular charts along ordered fans of triangles. An alternative sufficient condition `StarLemma` in [Stars.lean](Stars.lean) is unnecessary. The earlier conditional reductions can still be read and used separately.
-
-## Interpreting the quantities
-
-[Plane.lean](Plane.lean) works in the complex plane with Euclidean distance. Each edge is a pair of points. It can be traversed in either direction and contributes its length once. Storing both orientations pays twice. Subdividing a straight segment at a terminal or junction represents that contact by an endpoint.
-
-* `mst P` takes the infimum over connecting networks whose endpoints belong to \(P\). The theorem `minimum_tree` in [Networks.lean](Networks.lean) produces a tree attaining it. A tree connects all terminals and deleting any edge destroys the path between its endpoints.
-* `steiner P` takes the infimum over connecting networks with arbitrary planar endpoints. [Attainment.lean](Attainment.lean) proves attainment. Both classes contain a network and their lengths are bounded below by zero.
-* The internal definition `Joins` tests integer colorings constant on edges. The theorem `joins_iff_spans` proves equivalence to ordinary finite path connectivity. A failure of reachability is detected by coloring the component of a terminal.
-
-The quantifier over networks includes competitors with cycles and extra components. This gives the same lower bound for Steiner trees. There is no bound on the number of terminals or on the number of auxiliary points.
-
-## How the proof works
-
-[PROOF.md](PROOF.md) is a guide to the argument and its source files. [ASSEMBLY.md](ASSEMBLY.md) describes the finite construction of the triangles and the checks on their gluing. The latter construction replaces the covering-space argument in the earlier manuscript. The Lean proof proceeds by general lemmas and inductions over arbitrary finite objects.
-
-## Reproducing the checks
-
-The project pins Lean **4.34.1** and Mathlib **v4.34.1**. The Mathlib checkout used for the recorded check was `d13f23b723b8a846827a245b89c10fc7d3f11612`. The archive contains source files, verification tools and logs. Lean, Mathlib and compiled modules are separate dependencies.
-
-### Single-file check
-
-[GilbertPollakAll.lean](single/GilbertPollakAll.lean) contains the entire argument, starting with the Cartesian statement and ending with type checks and five axiom reports. Its only imports are from Mathlib and Std. The [single-file log](single/checked.txt) gives the source hash and the complete Lean output. With matching Mathlib dependencies available, the one-file check is
-
-```sh
-lake env lean -j 1 single/GilbertPollakAll.lean
-```
-
-The source is generated by [bundle.py](bundle.py). It collects imports at the top, omits the redundant local number notation in the Std-only module, uses separate sections for the modules and moves the final checks to the end.
-
-### Modular check and kernel replay
-
-The archive includes [lake-manifest.json](lake-manifest.json) with the dependency revisions used for verification. From this directory with elan, Git and Python 3 installed, run
+Use [elan](https://github.com/leanprover/elan) with the committed Lean 4.35.0 toolchain and [dependency lockfile](lake-manifest.json). From the repository root, run
 
 ```sh
 lake exe cache get
-python -X utf8 verify.py
+lake build
 ```
 
-To reuse a matching Mathlib build, pass `--packages` with the directory containing `mathlib` and its sibling packages, and optionally `--lean` with the executable path. The Windows verification used these options with the pinned compiler and a prebuilt Mathlib. The single-file check used the same compiler and dependencies. [verify.py](verify.py) sets `LEAN_PATH` to a fresh temporary directory and the dependency libraries, compiles the 132 proof modules in order, and checks their 370 listed axiom reports. It then builds the two Cartesian modules and runs [audit/Replay.lean](audit/Replay.lean). The recorded run retained the fresh prerequisites to recheck `Networks` before the Cartesian and replay checks. The bundled script does all stages in sequence in a single temporary directory.
-
-For an interactive inspection, `lake build` produces persistent local modules. A separate Lean file can then use
+For a proof-only build, use `lake build Solution`. The two roots are separate. Challenge contains a single intentional `sorry` for the statement under comparison. Solution has the same statement and imports the proof alone. To see the axioms, run the following in a separate Lean file with `lake env lean`.
 
 ```lean
-import audit.Transfer
-
-#check GilbertPollak.Plane.gilbert_pollak
-#check GilbertPollak.Plane.gilbert_pollak_explicit
-#print GilbertPollakAudit.Statement
-example : GilbertPollak.Plane.Conjecture := GilbertPollak.Plane.conjecture
-example : GilbertPollakAudit.Statement := GilbertPollakAudit.verified
-#print axioms GilbertPollak.Plane.conjecture
-#print axioms GilbertPollakAudit.verified
+import Solution
+#print axioms GilbertPollakAudit.gilbert_pollak
 ```
 
-The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. Axiom reports alone would allow an outstanding hypothesis in a theorem's type. The two examples above check the exact propositions. The replay driver follows references in types and proof terms, checks the axiom list, rejects unsafe or partial dependencies and invokes `Lean.Kernel.Environment.replay`. It uses Lean's own kernel. This is local machine verification. Independent reproduction and mathematical review remain valuable.
+The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. The [GitHub workflow](.github/workflows/palomar.yml) runs Palomar's full mechanical preflight on pushes to this branch. Its report covers the exact commit tested. It does not register a result or request an editorial review.
+
+## Where the proof lives
+
+The proof identifies the plane with the complex numbers. [Reduction](GPProof/Reduction.lean) defines the costs, reduces the problem to balanced trees, and contains the abstract rounding and connectivity lemmas. [Reciprocal](GPProof/Reciprocal.lean) and [Lines](GPProof/Lines.lean) develop the two coordinate systems. [Envelope](GPProof/Envelope.lean), [Chords](GPProof/Chords.lean) and [Walls](GPProof/Walls.lean) produce a subdivision and distinguish different lifts of repeated coordinates. [Contours](GPProof/Contours.lean), [Sheets](GPProof/Sheets.lean), [Comparison](GPProof/Comparison.lean), [Trace](GPProof/Trace.lean) and [Sectors](GPProof/Sectors.lean) implement the geometric construction and the comparison. The [construction guide](ASSEMBLY.md) explains the finite gluing argument.
+
+The final [inequality module](GPProof/Inequality.lean) supplies the geometric input, proves the infimum inequality `GilbertPollak.Plane.gilbert_pollak`, and transfers the path and length statements to Cartesian coordinates. The last step in Solution uses `GilbertPollakAudit.verified` by definitional equality. No sampled configurations or numerical estimates are used as premises.
+
+## Sources and provenance
+
+The problem comes from [Gilbert and Pollak (1968)](https://doi.org/10.1137/0116001). [Du and Hwang (1990)](https://pmc.ncbi.nlm.nih.gov/articles/PMC55186/) state the inequality explicitly in their announcement. [Ivanov and Tuzhilin (2014)](https://arxiv.org/abs/1402.6079) discuss a gap in the characteristic-area argument. The present proof does not invoke that argument. [De Wet (2008)](https://doi.org/10.5784/24-2-66) inspired the rounding step for triangular-lattice labels. The terminal points remain arbitrary. See also [Ke and colleagues (2026)](https://proceedings.mlr.press/v306/ke26a.html) for a recent treatment of lower bounds. No claim of priority or novelty is made.
+
+This branch reorganizes the [earlier Lean 4.34.1 development](https://github.com/ji-zeng/gilbert-pollak-lean/tree/9066970ee75515b3e9d2c644b4df87c812b3e2f3) into twelve modules plus the two Comparator roots. The [Left to Solve submission](https://github.com/lefttosolve2/open-math-agents/pull/287897) presents the same argument with a different graph interface.
+
+Ji Zeng directed the project and is responsible for this formalization. OpenAI Codex generated the mathematical argument and Lean proofs, prepared the documentation and ported the project. Separate Codex agents checked parts of the argument. No independent human review is claimed. See [formalization.yaml](formalization.yaml) for scope and production details.
+
+Released under the [Apache License 2.0](LICENSE).

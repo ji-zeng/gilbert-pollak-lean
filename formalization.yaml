@@ -1,0 +1,116 @@
+version: "v0.4"
+project:
+  name: "The Gilbert–Pollak inequality for finite planar networks"
+  description: >-
+    For every finite set of points in the Euclidean plane, there is a minimum
+    spanning tree whose length multiplied by √3/2 is at most the length of
+    every finite network connecting the points. The network may use arbitrarily
+    many additional vertices anywhere in the plane. The proof reduces the
+    problem to balanced trees, constructs a subdivision with a length identity,
+    and uses a common shift to round dual coordinates while preserving
+    connectivity. The result includes the empty set and singletons.
+  authors: ["Ji Zeng"]
+  responsible_maintainers: ["Ji Zeng"]
+  license: Apache-2.0
+classification:
+  arxiv: [math.MG, math.CO]
+  msc2020: ["05C05", "05C10"]
+sources:
+  - title: "Steiner Minimal Trees"
+    authors: ["E. N. Gilbert", "H. O. Pollak"]
+    type: paper
+    id: "https://doi.org/10.1137/0116001"
+    location: "SIAM Journal on Applied Mathematics 16 (1968), 1–29, conjecture on relative lengths"
+    relationship: independently-proves
+    note: >-
+      Source of the conjecture. The proof here addresses the lower bound,
+      formulated as a comparison with all finite connecting networks.
+    author_endorsement: not-contacted
+  - title: "The Steiner ratio conjecture of Gilbert and Pollak is true"
+    authors: ["D.-Z. Du", "F. K. Hwang"]
+    type: paper
+    id: "https://pmc.ncbi.nlm.nih.gov/articles/PMC55186/"
+    location: "PNAS 87 (1990), 9464–9466, abstract and announcement"
+    relationship: background
+    note: "The abstract gives the inequality. We do not assume the announced proof."
+  - title: "Du-Hwang Characteristic Area: Catch-22"
+    authors: ["A. O. Ivanov", "A. A. Tuzhilin"]
+    type: paper
+    id: "https://arxiv.org/abs/1402.6079"
+    relationship: background
+    note: "Discusses the gap in the earlier characteristic-area argument."
+  - title: "The Steiner ratio for points on a triangular lattice"
+    authors: ["P. O. de Wet"]
+    type: paper
+    id: "https://doi.org/10.5784/24-2-66"
+    location: "ORiON 24 (2008), 185–193"
+    relationship: background
+    note: >-
+      Inspiration for simultaneous rounding. Here the lattice is used for
+      auxiliary labels, with no lattice restriction on the terminal positions.
+  - title: "Towards Solving the Gilbert-Pollak Conjecture via Large Language Models"
+    authors: ["Yisi Ke", "Tianyu Huang", "Yankai Shu", "Di He", "Jingchu Gai", "Liwei Wang"]
+    type: paper
+    id: "https://proceedings.mlr.press/v306/ke26a.html"
+    location: "PMLR 306 (2026), abstract"
+    relationship: background
+    note: "Contemporary statement of the inequality and work on lower bounds."
+related_formalizations:
+  - id: "https://github.com/ji-zeng/gilbert-pollak-lean/tree/9066970ee75515b3e9d2c644b4df87c812b3e2f3"
+    relationship: builds-on
+    note: "The same project on Lean 4.34.1. This revision regroups its proof and exposes the Cartesian theorem for Comparator."
+  - id: "https://github.com/lefttosolve2/open-math-agents/pull/287897"
+    relationship: other
+    note: "Parallel packaging of the same proof with a graph-based target for Left to Solve. No acceptance or independent review is inferred."
+status:
+  scope: >-
+    All finite terminal sets in the Cartesian plane, with arbitrary finite
+    straight-edge networks. No characterization of equality cases is claimed.
+  sorry_count: 1
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: GilbertPollakAudit.gilbert_pollak
+      file: Solution.lean
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+automation:
+  methods:
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Mathematical exploration, candidate proofs, geometric and combinatorial
+        analysis, and independent checks of specific arguments by multiple
+        agent instances. Exploratory computations are outside the proof.
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Lean development with Mathlib, compilation and proof repair, statement
+        transfer, module migration, preparation of the proof guides and metadata.
+  notes: >-
+    Ji Zeng selected the problem, directed the work and specified the scope.
+    Codex generated the mathematical argument and Lean code. The reviews by
+    agents do not constitute independent human refereeing.
+fidelity:
+  divergences: >-
+    Instead of dividing by a possibly zero spanning tree length, the theorem
+    compares lengths directly. All finite connecting networks are quantified
+    over, including Steiner trees. The only placeholder in the project is
+    the deliberate statement hole in Challenge.lean. Solution.lean imports
+    no Challenge and proves the entire statement. No known gap in the
+    formal derivation is being assumed away. Novelty and priority are unknown.
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI Codex agents"]
+  notes: >-
+    Separate agents examined parts of the geometry, lifting, rounding and
+    formal argument during development. No independent human review is claimed.
+    The public theorem is stated in full in Challenge.lean for direct audit.
+alignment:
+  statements:
+    - source: "Gilbert–Pollak lower bound on Steiner tree length"
+      lean: GilbertPollakAudit.gilbert_pollak
+      module: Solution
+      status: proved
+      note: "A minimum spanning tree and a lower bound against every competitor."
