@@ -66,12 +66,14 @@ status:
   scope: >-
     All finite terminal sets in the Cartesian plane, with arbitrary finite
     straight-edge networks. No characterization of equality cases is claimed.
-  sorry_count: 1
+  # The v0.4 count excludes the intentional Comparator hole in Challenge.lean.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
     - declaration: GilbertPollakAudit.gilbert_pollak
       file: Solution.lean
+      comparator_config: comparator.json
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       literature_dependencies: []
