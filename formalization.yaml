@@ -2,13 +2,7 @@ version: "v0.4"
 project:
   name: "The Gilbert–Pollak inequality for finite planar networks"
   description: >-
-    For every finite set of points in the Euclidean plane, there is a minimum
-    spanning tree whose length multiplied by √3/2 is at most the length of
-    every finite network connecting the points. The network may use arbitrarily
-    many additional vertices anywhere in the plane. The proof reduces the
-    problem to balanced trees, constructs a subdivision with a length identity,
-    and uses a common shift to round dual coordinates while preserving
-    connectivity. The result includes the empty set and singletons.
+    For every finite set of points in the Euclidean plane, there is a minimum spanning tree whose length multiplied by √3/2 is at most the length of every finite network connecting the points. The network may use arbitrarily many additional vertices anywhere in the plane. The proof reduces the problem to balanced trees, constructs a subdivision with a length identity, and uses a common shift to round dual coordinates while preserving connectivity. The result includes the empty set and singletons.
   authors: ["Ji Zeng"]
   responsible_maintainers: ["Ji Zeng"]
   license: Apache-2.0
