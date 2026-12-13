@@ -1,0 +1,2 @@
+# Preserve the exact bytes recorded in MANIFEST.sha256 on all platforms.
+* -text

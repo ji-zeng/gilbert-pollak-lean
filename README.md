@@ -1,0 +1,82 @@
+# The Gilbert–Pollak inequality in Lean 4
+
+For every finite terminal set \(P\) in the Euclidean plane,
+
+\[
+  \frac{\sqrt 3}{2}\,\operatorname{MST}(P) \leq \operatorname{Steiner}(P).
+\]
+
+[**Inequality.lean**](Inequality.lean) proves this with no hypotheses on the terminal set. The result includes empty sets and singletons. The scope is the inequality alone. [Triangles.lean](Triangles.lean) also contains the sharpness example of a unit equilateral triangle.
+
+## What to inspect
+
+1. **Start with the claim in real coordinates.** [audit/Target.lean](audit/Target.lean) imports only Mathlib. It uses points in \(\mathbb R\times\mathbb R\), finite sets of edges, paths following edges in either direction and the explicit square-root formula for length. Its proposition `Statement` says that there exists a minimum spanning tree \(T\) on \(P\) such that **every** finite network \(F\) connecting \(P\) satisfies \(\frac{\sqrt3}{2} L(T)\le L(F)\). Auxiliary points in \(F\) are unrestricted. [audit/Transfer.lean](audit/Transfer.lean) proves `GilbertPollakAudit.verified : GilbertPollakAudit.Statement` by transporting lengths, paths and edge deletions through the coordinate bijection.
+2. **Read the proof endpoints.** [Networks.lean](Networks.lean) gives `network_comparison` and `gilbert_pollak_explicit`. The latter uses only standard Lean and Mathlib objects in its statement. [Inequality.lean](Inequality.lean) supplies the geometric construction and the infimum inequality in the namespace `GilbertPollak.Plane`.
+3. **Check assumptions and the proof terms.** [checked.txt](checked.txt) records source digests, axiom reports and a replay of the dependencies of five final theorems starting from an empty Lean kernel environment. Instructions for rerunning the checks are below.
+
+The main theorem in [Inequality.lean](Inequality.lean) is
+
+```lean
+theorem gilbert_pollak (T : Finset ℂ) :
+    Real.sqrt 3 / 2 * mst T ≤ steiner T :=
+  gilbert_pollak_of_pasting pasting T
+
+theorem conjecture : Conjecture := gilbert_pollak
+```
+
+Here `pasting` is a **proved theorem** in the same file. It chooses triangle plans that follow the actual tree contour and constructs every field of `Plans.Geometry`. The proof uses the actual exposed sides and constructs angular charts along ordered fans of triangles. An alternative sufficient condition `StarLemma` in [Stars.lean](Stars.lean) is unnecessary. The earlier conditional reductions can still be read and used separately.
+
+## Interpreting the quantities
+
+[Plane.lean](Plane.lean) works in the complex plane with Euclidean distance. Each edge is a pair of points. It can be traversed in either direction and contributes its length once. Storing both orientations pays twice. Subdividing a straight segment at a terminal or junction represents that contact by an endpoint.
+
+* `mst P` takes the infimum over connecting networks whose endpoints belong to \(P\). The theorem `minimum_tree` in [Networks.lean](Networks.lean) produces a tree attaining it. A tree connects all terminals and deleting any edge destroys the path between its endpoints.
+* `steiner P` takes the infimum over connecting networks with arbitrary planar endpoints. [Attainment.lean](Attainment.lean) proves attainment. Both classes contain a network and their lengths are bounded below by zero.
+* The internal definition `Joins` tests integer colorings constant on edges. The theorem `joins_iff_spans` proves equivalence to ordinary finite path connectivity. A failure of reachability is detected by coloring the component of a terminal.
+
+The quantifier over networks includes competitors with cycles and extra components. This gives the same lower bound for Steiner trees. There is no bound on the number of terminals or on the number of auxiliary points.
+
+## How the proof works
+
+[PROOF.md](PROOF.md) is a guide to the argument and its source files. [ASSEMBLY.md](ASSEMBLY.md) describes the finite construction of the triangles and the checks on their gluing. The latter construction replaces the covering-space argument in the earlier manuscript. The Lean proof proceeds by general lemmas and inductions over arbitrary finite objects.
+
+## Reproducing the checks
+
+The project pins Lean **4.34.1** and Mathlib **v4.34.1**. The Mathlib checkout used for the recorded check was `d13f23b723b8a846827a245b89c10fc7d3f11612`. The archive contains source files, verification tools and logs. Lean, Mathlib and compiled modules are separate dependencies.
+
+### Single-file check
+
+[GilbertPollakAll.lean](single/GilbertPollakAll.lean) contains the entire argument, starting with the Cartesian statement and ending with type checks and five axiom reports. Its only imports are from Mathlib and Std. The [single-file log](single/checked.txt) gives the source hash and the complete Lean output. With matching Mathlib dependencies available, the one-file check is
+
+```sh
+lake env lean -j 1 single/GilbertPollakAll.lean
+```
+
+The source is generated by [bundle.py](bundle.py). It collects imports at the top, omits the redundant local number notation in the Std-only module, uses separate sections for the modules and moves the final checks to the end.
+
+### Modular check and kernel replay
+
+The archive includes [lake-manifest.json](lake-manifest.json) with the dependency revisions used for verification. From this directory with elan, Git and Python 3 installed, run
+
+```sh
+lake exe cache get
+python -X utf8 verify.py
+```
+
+To reuse a matching Mathlib build, pass `--packages` with the directory containing `mathlib` and its sibling packages, and optionally `--lean` with the executable path. The Windows verification used these options with the pinned compiler and a prebuilt Mathlib. The single-file check used the same compiler and dependencies. [verify.py](verify.py) sets `LEAN_PATH` to a fresh temporary directory and the dependency libraries, compiles the 132 proof modules in order, and checks their 370 listed axiom reports. It then builds the two Cartesian modules and runs [audit/Replay.lean](audit/Replay.lean). The recorded run retained the fresh prerequisites to recheck `Networks` before the Cartesian and replay checks. The bundled script does all stages in sequence in a single temporary directory.
+
+For an interactive inspection, `lake build` produces persistent local modules. A separate Lean file can then use
+
+```lean
+import audit.Transfer
+
+#check GilbertPollak.Plane.gilbert_pollak
+#check GilbertPollak.Plane.gilbert_pollak_explicit
+#print GilbertPollakAudit.Statement
+example : GilbertPollak.Plane.Conjecture := GilbertPollak.Plane.conjecture
+example : GilbertPollakAudit.Statement := GilbertPollakAudit.verified
+#print axioms GilbertPollak.Plane.conjecture
+#print axioms GilbertPollakAudit.verified
+```
+
+The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. Axiom reports alone would allow an outstanding hypothesis in a theorem's type. The two examples above check the exact propositions. The replay driver follows references in types and proof terms, checks the axiom list, rejects unsafe or partial dependencies and invokes `Lean.Kernel.Environment.replay`. It uses Lean's own kernel. This is local machine verification. Independent reproduction and mathematical review remain valuable.

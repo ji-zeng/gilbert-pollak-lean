@@ -1,0 +1,9 @@
+Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+GilbertPollakAll.lean  SHA256 13fa63c4a765b42e4cf83152000ac23108e0670a26be5c9c35f7c3ec9a4d72b2
+lean -j 1 GilbertPollakAll.lean
+'GilbertPollak.Plane.gilbert_pollak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GilbertPollak.Plane.conjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GilbertPollak.Plane.network_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GilbertPollak.Plane.gilbert_pollak_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GilbertPollakAudit.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean exit code 0

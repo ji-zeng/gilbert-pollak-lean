@@ -1,0 +1,12 @@
+name = "GPcheck"
+version = "0.1.0"
+defaultTargets = ["GPcheck"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "GPcheck"
+roots = ["TwoDirections","CommonShift","LineSeparation","Connectivity","Certificate","Plane","Fermat","Branches","Full","Arms","Attainment","Reduction","Frame","Turn","Reciprocal","Incidence","TreeLift","Work","PhysicalLines","ThreePoint","Triangles","Assembly","Atlas","Axes","Direction","Banks","Normal","MaxLine","Contact","Crease","Pieces","Envelope","FiniteChords","Ends","Crossing","AffineFace","Subdivision","GP","Embedding","Bridge","Regions","Wall","BoundaryArc","Outline","WallFamily","LinkChart","ArcBank","RegionPaths","RegionChain","Jump","LinkStep","WallBanks","WallTube","TraceSum","Cocycle","LiftJump","DartMatch","Forest","CutAlgebra","Chopping","Dissect","SideData","Radial","Perimeter","Tiles","Surface","Obstacle","BankTrail","Routes","ObstacleAdvance","ObstaclePeak","ObstacleChoice","ObstacleStep","ObstacleFlat","Fill","ObstacleLaw","FrameEdge","Recipe","ExtendTrail","ForkSector","Contour","Construction","Main","LocalModel","Polar","TopModel","SheetMetric","Shell","Fan","Realize","Sheets","Exposed","SheetsTopology","SheetsPatch","SheetsPolar","SheetsShell","Development","Identification","GilbertPollak","Stars","GluedSides","MeshBase","TraceDef","Follows","TreePaths","TraceEdges","TraceJunction","TraceMeet","MeshDarts","MeshOrder","MeshFaces","TracePlan","MeshPairs","MeshRegular","TraceTurns","TraceContact","ThreeAngles","ConeDef","MeshCone","ConeTiling","MeshStack","MeshBoundary","SingleSector","MeshLink","MeshOrderLink","JunctionFan","BankSupport","MeshLocal","MeshBoundaryCharts","GapJoin","Inequality","Networks","audit.Target","audit.Transfer"]
